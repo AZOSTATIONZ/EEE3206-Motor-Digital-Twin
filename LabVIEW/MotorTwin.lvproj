@@ -13,20 +13,27 @@
 		<Property Name="server.vi.callsEnabled" Type="Bool">true</Property>
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
+		<Item Name="Processing" Type="Folder">
+			<Item Name="MDT Classify Band.vi" Type="VI" URL="../SubVIs/Processing/MDT Classify Band.vi"/>
+			<Item Name="MDT Hysteresis Debounce.vi" Type="VI" URL="../SubVIs/Processing/MDT Hysteresis Debounce.vi"/>
+			<Item Name="MDT Process Voltage Channel.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage Channel.vi"/>
+			<Item Name="MDT Process Voltage.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage.vi"/>
+			<Item Name="MDT Decode Starter.vi" Type="VI" URL="../SubVIs/Processing/MDT Decode Starter.vi"/>
+			<Item Name="MDT Default Config.vi" Type="VI" URL="../SubVIs/Processing/MDT Default Config.vi"/>
+		</Item>
+		<Item Name="Tests" Type="Folder">
+			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
+		</Item>
 		<Item Name="Typedefs" Type="Folder">
-			<Item Name="MDT Temperature Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Temperature Result.ctl"/>
 			<Item Name="MDT Config.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Config.ctl"/>
 			<Item Name="MDT Level.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Level.ctl"/>
 			<Item Name="MDT Run Status.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Run Status.ctl"/>
 			<Item Name="MDT Sample.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sample.ctl"/>
 			<Item Name="MDT Starter State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Starter State.ctl"/>
+			<Item Name="MDT Temperature Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Temperature Result.ctl"/>
 			<Item Name="MDT Voltage Arrangement.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Arrangement.ctl"/>
 			<Item Name="MDT Voltage Channel.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Channel.ctl"/>
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
-		</Item>
-		<Item Name="Processing" Type="Folder">
-			<Item Name="MDT Decode Starter.vi" Type="VI" URL="../SubVIs/Processing/MDT Decode Starter.vi"/>
-			<Item Name="MDT Default Config.vi" Type="VI" URL="../SubVIs/Processing/MDT Default Config.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
