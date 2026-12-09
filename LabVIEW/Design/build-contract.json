@@ -1,0 +1,137 @@
+{
+  "application": "EEE3206 Motor Digital Twin - Milestone 1",
+  "root": "..",
+  "project": "MotorTwin.lvproj",
+  "panePattern": 4834,
+  "types": {
+    "Err": "cluster{bool.status,int32.code,string.source}",
+    "Level": "uint16{Normal,Info,Warning,Alarm,Critical}",
+    "StarterState": "uint16{Unknown,Off,Star,Transition,Delta,Invalid}",
+    "RunStatus": "uint16{Unknown,Stopped,Running}",
+    "Sample": "cluster{uint32.Seq,uint32.Node Time ms,timestamp.Received At,double.Va,double.Vb,double.Vc,double.Vab,double.Vbc,double.Vca,double.Temperature C,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped}",
+    "Config": "cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,double.Rated Phase Voltage V,double.Rated Line Voltage V,double.Rated Frequency Hz,double.Voltage Warning Pct,double.Voltage Alarm Pct,double.Phase Loss Pct,double.Voltage Hysteresis Pct,double.Max Valid Phase Voltage V,double.Max Valid Line Voltage V,double.Unbalance Warning Pct,double.Unbalance Alarm Pct,double.Unbalance Hysteresis Pct,double.Temperature Warning C,double.Temperature Alarm C,double.Temperature Hysteresis C,double.Temperature Valid Min C,double.Temperature Valid Max C,double.Star Time Min s,double.Star Time Max s,double.Transition Max ms,double.Overload Dropout Timeout s,double.Frame Period s,double.Stale Factor,double.Lost Factor,double.Heartbeat Timeout s,uint32.Debounce Frames}",
+    "Channel": "cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}",
+    "VoltageResult": "cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}",
+    "TemperatureResult": "cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}"
+  },
+  "vis": [
+    {
+      "path": "SubVIs\\Processing\\MDT Default Config.vi",
+      "builder": "config",
+      "purpose": "Returns the PLACEHOLDER configuration of Documentation\\LabVIEW-Design.md section 2 as one MDT Config constant. The values are not verified motor data. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Config", "type": "@Config", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Decode Starter.vi",
+      "builder": "starter",
+      "purpose": "Decodes the main/star/delta auxiliary-contact states into Starter State, Run Status, Status Text, Level and Message exactly per the truth table in Documentation\\LabVIEW-Design.md section 5. Purely combinational. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Main Closed", "type": "bool", "conIdx": 0, "connection": "required"},
+        {"name": "Star Closed", "type": "bool", "conIdx": 1, "connection": "required"},
+        {"name": "Delta Closed", "type": "bool", "conIdx": 2, "connection": "required"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Starter State", "type": "@StarterState", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter State.ctl"},
+        {"name": "Run Status", "type": "@RunStatus", "conIdx": 15, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Run Status.ctl"},
+        {"name": "Status Text", "type": "string", "conIdx": 16, "connection": "recommended"},
+        {"name": "Level", "type": "@Level", "conIdx": 17, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Message", "type": "string", "conIdx": 18, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Classify Band.vi",
+      "builder": "voltage",
+      "purpose": "Classifies Value against four limits per Documentation\\LabVIEW-Design.md section 6.1: below Low Alarm (strict) -> Alarm, below Low Warning (strict) -> Warning, at/above High Alarm -> Alarm, at/above High Warning -> Warning, else Normal. Low limits default to -Inf and high limits to +Inf so an unwired side never triggers. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Value", "type": "double", "conIdx": 0, "connection": "required"},
+        {"name": "Low Alarm", "type": "double", "conIdx": 1, "connection": "recommended"},
+        {"name": "Low Warning", "type": "double", "conIdx": 2, "connection": "recommended"},
+        {"name": "High Warning", "type": "double", "conIdx": 3, "connection": "recommended"},
+        {"name": "High Alarm", "type": "double", "conIdx": 4, "connection": "recommended"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Level", "type": "@Level", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Hysteresis Debounce.vi",
+      "builder": "voltage",
+      "purpose": "Applies hysteresis and raise-debounce to a level per Documentation\\LabVIEW-Design.md section 6.1: Target = max(Raw Level, min(Previous Level, Clear Level)); a rise above Previous Level is taken only after max(Debounce Frames,1) consecutive calls (Count counts them), a fall or no change is immediate and resets Count to 0. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Raw Level", "type": "@Level", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Clear Level", "type": "@Level", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Previous Level", "type": "@Level", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Previous Count", "type": "uint32", "conIdx": 3, "connection": "recommended"},
+        {"name": "Debounce Frames", "type": "uint32", "conIdx": 4, "connection": "required"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Level", "type": "@Level", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Count", "type": "uint32", "conIdx": 15, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Process Voltage Channel.vi",
+      "builder": "voltage",
+      "purpose": "Processes ONE voltage channel (phase-to-neutral or line-to-line) per Documentation\\LabVIEW-Design.md section 6.2: measured-or-not from the arrangement, sensor-fault range check, under/overvoltage band with hysteresis and debounce, phase loss (no debounce; Critical when the motor is running, else Alarm). Message is the condition text WITHOUT the channel name, empty when Normal. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Volts", "type": "double", "conIdx": 0, "connection": "required"},
+        {"name": "Is Line Channel", "type": "bool", "conIdx": 1, "connection": "required"},
+        {"name": "Config", "type": "@Config", "conIdx": 2, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Motor Running", "type": "bool", "conIdx": 3, "connection": "required"},
+        {"name": "Previous Channel", "type": "@Channel", "conIdx": 4, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Channel.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Channel", "type": "@Channel", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Channel.ctl"},
+        {"name": "Message", "type": "string", "conIdx": 15, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Process Voltage.vi",
+      "builder": "voltage",
+      "purpose": "Processes the whole three-phase voltage set per Documentation\\LabVIEW-Design.md section 6.3: six channels via MDT Process Voltage Channel.vi, phase and line averages with sqrt(3) estimates flagged Estimated, unbalance with the correct basis label (NEMA only for measured line-to-line voltages), unbalance suppression during phase loss, overall Voltage Level and Messages. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Motor Running", "type": "bool", "conIdx": 2, "connection": "required"},
+        {"name": "Previous Result", "type": "@VoltageResult", "conIdx": 3, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Result", "type": "@VoltageResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Voltage Channel.vi", "MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Process Temperature.vi",
+      "builder": "temperature",
+      "purpose": "Processes the measured motor temperature per Documentation\\LabVIEW-Design.md section 4/8.3: outside Temperature Valid Min..Max C or NaN -> Sensor Fault, Level Alarm (never an over-temperature); otherwise Warning at/above Temperature Warning C, Alarm at/above Temperature Alarm C, cleared Temperature Hysteresis C below each, raise-debounced by Debounce Frames (via MDT Classify Band.vi and MDT Hysteresis Debounce.vi; the previous band level is Normal when the previous result was a sensor fault). error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Previous Result", "type": "@TemperatureResult", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Temperature Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Result", "type": "@TemperatureResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Temperature Result.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+    }
+  ]
+}
