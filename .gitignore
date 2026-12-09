@@ -1,0 +1,5 @@
+# LabVIEW per-machine files
+*.aliases
+*.lvlps
+# Build output
+builds/

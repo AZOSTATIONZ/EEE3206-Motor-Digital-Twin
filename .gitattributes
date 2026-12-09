@@ -1,0 +1,12 @@
+# LabVIEW source files are binary: never convert line endings or diff as text
+*.vi binary
+*.vit binary
+*.vim binary
+*.ctl binary
+*.ctt binary
+*.llb binary
+*.lvlibp binary
+# LabVIEW XML containers: keep exactly as LabVIEW writes them
+*.lvproj -text
+*.lvlib -text
+*.lvclass -text
