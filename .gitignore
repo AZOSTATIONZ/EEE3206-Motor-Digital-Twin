@@ -1,5 +1,6 @@
 # LabVIEW per-machine files
 *.aliases
 *.lvlps
+.*.UserState/
 # Build output
 builds/

@@ -25,6 +25,7 @@
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
 		</Item>
 		<Item Name="Processing" Type="Folder">
+			<Item Name="MDT Decode Starter.vi" Type="VI" URL="../SubVIs/Processing/MDT Decode Starter.vi"/>
 			<Item Name="MDT Default Config.vi" Type="VI" URL="../SubVIs/Processing/MDT Default Config.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>
