@@ -102,6 +102,19 @@
       "calls": ["MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
     },
     {
+      "path": "SubVIs\\Processing\\MDT Voltage Statistics.vi",
+      "builder": "voltage-cleanup",
+      "purpose": "Helper of MDT Process Voltage.vi (Documentation\\LabVIEW-Design.md 6.3 steps 2-4, computation only): takes a Voltage Result whose six channels and Voltage Arrangement are already filled, and returns it with Phase Average V / Phase Average Estimated, Line Average V / Line Average Estimated, Unbalance Pct, Unbalance Basis and Unbalance Suppressed filled. It does NOT classify the unbalance level (no hysteresis, no debounce) and leaves every other field unchanged. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Result In", "type": "@VoltageResult", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Result Out", "type": "@VoltageResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
       "path": "SubVIs\\Processing\\MDT Process Voltage.vi",
       "builder": "voltage",
       "purpose": "Processes the whole three-phase voltage set per Documentation\\LabVIEW-Design.md section 6.3: six channels via MDT Process Voltage Channel.vi, phase and line averages with sqrt(3) estimates flagged Estimated, unbalance with the correct basis label (NEMA only for measured line-to-line voltages), unbalance suppression during phase loss, overall Voltage Level and Messages. error in passes to error out unchanged.",
@@ -116,7 +129,7 @@
         {"name": "Result", "type": "@VoltageResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
-      "calls": ["MDT Process Voltage Channel.vi", "MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+      "calls": ["MDT Process Voltage Channel.vi", "MDT Voltage Statistics.vi", "MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
     },
     {
       "path": "SubVIs\\Processing\\MDT Process Temperature.vi",

@@ -156,6 +156,12 @@ alarm below 360 V or at/above 440 V, phase loss below 200 V.
 
 Inputs: Sample, Config, Motor Running, Previous Result.
 
+Implementation: one left-to-right flow - the six channels (6.2) -> `MDT Voltage Statistics.vi`
+(steps 2-3 and the suppression flag of step 4: averages, sqrt(3) estimates, Unbalance Pct, basis,
+suppression; no classification) -> unbalance level (Classify Band + Hysteresis Debounce) ->
+Voltage Level and Messages. The helper was extracted on 2026-12-10 to make the diagram readable;
+behaviour is unchanged and is covered by tests V1-V19.
+
 1. Process the six channels with 6.2 (Va, Vb, Vc as phase channels; Vab, Vbc, Vca as line).
 2. Phase Average V = mean of the phase channels that are measured and not sensor-faulted.
    Line Average V likewise. If the arrangement measures only one set, the other average is

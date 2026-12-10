@@ -14,6 +14,7 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="Processing" Type="Folder">
+			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 			<Item Name="MDT Process Temperature.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Temperature.vi"/>
 			<Item Name="MDT Classify Band.vi" Type="VI" URL="../SubVIs/Processing/MDT Classify Band.vi"/>
 			<Item Name="MDT Hysteresis Debounce.vi" Type="VI" URL="../SubVIs/Processing/MDT Hysteresis Debounce.vi"/>
