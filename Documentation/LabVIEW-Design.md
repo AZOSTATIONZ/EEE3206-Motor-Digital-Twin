@@ -232,7 +232,79 @@ as listed (8 of 8).
 | T6 | -127 | Sensor Fault T, Level Alarm (not an over-temperature) |
 | T7 | 250 | Sensor Fault T, Level Alarm |
 
-### 8.4 Every Milestone 1 VI
+### 8.4 Framework-free test suite (`LabVIEW\Tests`)
+
+Caraya is not installed and the LabVIEW installation is not modified, so the tests are plain VIs.
+
+- Each test VI calls the real component VI with constant, deterministic inputs (no random
+  numbers, no clock; timestamps are 0) and returns `Results`, an array of
+  `{Test, Case, Passed, Detail}` (`Tests\Support\MDT Test Result.ctl`): one element per case.
+  `Test` = the subject VI name without `.vi`; `Case` = the case ID and a short description;
+  `Detail` = empty when passed, otherwise every mismatching field as `field: expected X, got Y`.
+- Numbers compare within +-0.01 unless stated; enums, booleans and strings compare exactly;
+  NaN equals NaN.
+- `Tests\Support\MDT Test Summary.vi` turns any Results array into Total, Passed, Failed and a
+  Summary Text (`<total> tests: <passed> passed, <failed> failed`).
+- `Tests\Run All MDT Tests.vi` calls every test VI, joins their Results and summarises them.
+- Config in a case = `MDT Default Config.vi` output with the fields named in the case changed;
+  Debounce Frames = 1 unless stated. Previous result = default (initial state) unless stated.
+- Every subject also gets an `error in` pass-through case: error in = (TRUE, 5000, "test")
+  must come out unchanged in error out.
+
+**Core (`Tests\Core`)**
+- `Test MDT Default Config.vi`: C1 Voltage Arrangement = Line to Line; C2 ratings 230/400/50;
+  C3 voltage thresholds 5/10/50/1/300/520; C4 unbalance 2/5/0.5; C5 temperature 70/85/3/-20/200;
+  C6 starter timing 2/15/500/3; C7 link 2/3/10/15; C8 Debounce Frames 2; C9 error pass-through.
+- `Test MDT Decode Starter.vi`: S1-S8 = the eight rows of section 5 (all five outputs each);
+  S9 error pass-through.
+
+**Voltage (`Tests\Voltage`)**
+- `Test MDT Classify Band.vi`, limits 207 / 218.5 / 241.5 / 253 unless stated:
+  B1 230 Normal; B2 218.5 Normal; B3 218.49 Warning; B4 207 Warning; B5 206.99 Alarm;
+  B6 241.49 Normal; B7 241.5 Warning; B8 253 Alarm; B9 high limits only 70/85, value -1e6
+  Normal; B10 high limits only, 1e6 Alarm; B11 NaN Normal (documented: callers screen NaN first);
+  B12 error pass-through.
+- `Test MDT Hysteresis Debounce.vi` (Raw, Clear, Previous Level, Previous Count, N -> Level, Count):
+  H1 Warning, Warning, Normal, 0, 1 -> Warning, 0; H2 Alarm, Alarm, Normal, 0, 2 -> Normal, 1;
+  H3 Alarm, Alarm, Normal, 1, 2 -> Alarm, 0; H4 Normal, Normal, Alarm, 0, 2 -> Normal, 0;
+  H5 Warning, Alarm, Alarm, 0, 1 -> Alarm, 0; H6 Warning, Warning, Alarm, 0, 1 -> Warning, 0;
+  H7 Alarm, Alarm, Normal, 0, 0 -> Alarm, 0; H8 Normal, Normal, Normal, 1, 2 -> Normal, 0;
+  H9 error pass-through.
+- `Test MDT Process Voltage Channel.vi` (Arrangement Phase to Neutral unless stated):
+  P1 phase 230, Running F -> Measured T, Level Normal, Message empty;
+  P2 phase channel, arrangement Line to Line -> Measured F, Volts NaN, Level Normal;
+  P3 phase NaN -> Sensor Fault T, Level Alarm; P4 phase -5 -> Sensor Fault T;
+  P5 phase 300.01 -> Sensor Fault T; P6 phase 0, Running T -> Phase Loss T, Level Critical;
+  P7 phase 0, Running F -> Level Alarm; P8 previous Phase Loss T, phase 116 -> Phase Loss T
+  (clears only at or above 117.3); P9 previous Phase Loss T, phase 117.4 -> Phase Loss F;
+  P10 line channel (Line to Line) 379.9 -> Warning; P11 line 359.9 -> Alarm; P12 line 420 ->
+  Warning; P13 line 440 -> Alarm; P14 line 199 Running T -> Critical; P15 error pass-through;
+  P16 phase exactly 253 -> Alarm (regression for defect D2).
+- `Test MDT Process Voltage.vi`: V1-V15 of section 8.2 (V7, V14, V15 as two calls each), plus
+  V16 Both, 230 x3 and 400/400/388 -> Basis NEMA, Unbalance 2.02 (line set used);
+  V17 Line to Line, Vab NaN -> Vab Sensor Fault, Basis `Unbalance unavailable`;
+  V18 Phase to Neutral 215 x3 -> 3 Messages, the first beginning `Va: `; V19 error pass-through.
+
+**Temperature (`Tests\Temperature`)**
+- `Test MDT Process Temperature.vi`: T1-T7 of section 8.3; T8 Debounce 2, 72, default previous
+  -> Normal, Debounce Count 1; T9 previous Sensor Fault T (Level Alarm), 25 -> Normal, Sensor
+  Fault F; T10 previous Sensor Fault T, 83 -> Warning (previous band restarts at Normal);
+  T11 69.99 Normal; T12 84.99 Warning; T13 -20 Normal (valid boundary); T14 -20.01 Sensor Fault;
+  T15 200 Alarm (valid boundary); T16 200.01 Sensor Fault; T17 NaN Sensor Fault;
+  T18 error pass-through.
+
+### 8.5 Defects found by testing
+
+| ID | Found by | Component | Defect | Fix |
+|---|---|---|---|---|
+| D1 | Build check (component 3) | MDT Process Voltage Channel.vi | `Max & Min` on the Level enum returned a plain number, so the channel Message text came out empty. | Replaced by a Select on the enum before the first commit. |
+| D2 | Framework-free test P13 | MDT Process Voltage Channel.vi | High limits were computed as `(1 + pct/100) x R`. In double precision `(1 + 0.10) x 400 = 440.00000000000006` and `(1 + 0.10) x 230 = 253.00000000000003`, so a reading exactly AT the inclusive alarm limit (440 V line, 253 V phase) was classified Warning instead of Alarm. | All limits computed as `R + R x pct / 100` and `R - R x pct / 100`, which are exact for the placeholder ratings (440, 360, 420, 380, 253, 207, 241.5, 218.5, 115, 200). Regression cases P13 and P16 (phase exactly 253 V -> Alarm) added. |
+
+Residual note on D2: with other ratings or percentages a computed limit can still differ from
+the decimal value by about 1e-13 V. That is far below the 0.1 V measurement resolution, so it
+only matters for readings constructed to sit exactly on a limit, as the tests do.
+
+### 8.6 Every Milestone 1 VI
 Executable (no broken wires), no unexpected coercion dots (type mismatches), error in / error out
 present, descriptions written, offline audit clean, and `LabVIEW\Scratch\Temperature_Test.vi`
 unchanged (SHA-256 13915B2ADEAF282DC301DE754C3B1C9E88E3295BA3E0BC05DB3A33567992E32A).

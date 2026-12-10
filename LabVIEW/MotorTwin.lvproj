@@ -23,6 +23,15 @@
 			<Item Name="MDT Default Config.vi" Type="VI" URL="../SubVIs/Processing/MDT Default Config.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
+			<Item Name="Run All MDT Tests.vi" Type="VI" URL="../Tests/Run All MDT Tests.vi"/>
+			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
+			<Item Name="Test MDT Default Config.vi" Type="VI" URL="../Tests/Core/Test MDT Default Config.vi"/>
+			<Item Name="Test MDT Decode Starter.vi" Type="VI" URL="../Tests/Core/Test MDT Decode Starter.vi"/>
+			<Item Name="Test MDT Classify Band.vi" Type="VI" URL="../Tests/Voltage/Test MDT Classify Band.vi"/>
+			<Item Name="Test MDT Hysteresis Debounce.vi" Type="VI" URL="../Tests/Voltage/Test MDT Hysteresis Debounce.vi"/>
+			<Item Name="Test MDT Process Voltage Channel.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage Channel.vi"/>
+			<Item Name="Test MDT Process Voltage.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage.vi"/>
+			<Item Name="Test MDT Process Temperature.vi" Type="VI" URL="../Tests/Temperature/Test MDT Process Temperature.vi"/>
 			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 		</Item>
 		<Item Name="Typedefs" Type="Folder">

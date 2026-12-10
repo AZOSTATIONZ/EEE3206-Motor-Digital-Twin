@@ -12,7 +12,8 @@
     "Config": "cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,double.Rated Phase Voltage V,double.Rated Line Voltage V,double.Rated Frequency Hz,double.Voltage Warning Pct,double.Voltage Alarm Pct,double.Phase Loss Pct,double.Voltage Hysteresis Pct,double.Max Valid Phase Voltage V,double.Max Valid Line Voltage V,double.Unbalance Warning Pct,double.Unbalance Alarm Pct,double.Unbalance Hysteresis Pct,double.Temperature Warning C,double.Temperature Alarm C,double.Temperature Hysteresis C,double.Temperature Valid Min C,double.Temperature Valid Max C,double.Star Time Min s,double.Star Time Max s,double.Transition Max ms,double.Overload Dropout Timeout s,double.Frame Period s,double.Stale Factor,double.Lost Factor,double.Heartbeat Timeout s,uint32.Debounce Frames}",
     "Channel": "cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}",
     "VoltageResult": "cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}",
-    "TemperatureResult": "cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}"
+    "TemperatureResult": "cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}",
+    "TestResults": "array{cluster{string.Test,string.Case,bool.Passed,string.Detail}}"
   },
   "vis": [
     {
@@ -132,6 +133,114 @@
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
       "calls": ["MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+    },
+    {
+      "path": "Tests\\Support\\MDT Test Summary.vi",
+      "builder": "tests-runner",
+      "purpose": "Summarises any test Results array (Documentation\\LabVIEW-Design.md 8.4): Total = number of elements, Passed = number with Passed TRUE, Failed = Total - Passed, Summary Text = '<Total> tests: <Passed> passed, <Failed> failed'. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 0, "connection": "required"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Total", "type": "int32", "conIdx": 14, "connection": "recommended"},
+        {"name": "Passed", "type": "int32", "conIdx": 15, "connection": "recommended"},
+        {"name": "Failed", "type": "int32", "conIdx": 16, "connection": "recommended"},
+        {"name": "Summary Text", "type": "string", "conIdx": 17, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "Tests\\Core\\Test MDT Default Config.vi",
+      "builder": "tests-core",
+      "purpose": "Framework-free test of MDT Default Config.vi: cases C1-C9 of Documentation\\LabVIEW-Design.md 8.4, one Results element per case.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Core\\Test MDT Decode Starter.vi",
+      "builder": "tests-core",
+      "purpose": "Framework-free test of MDT Decode Starter.vi: cases S1-S9 of Documentation\\LabVIEW-Design.md 8.4 (the eight truth-table rows of section 5 plus error pass-through).",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Decode Starter.vi"]
+    },
+    {
+      "path": "Tests\\Voltage\\Test MDT Classify Band.vi",
+      "builder": "tests-voltage",
+      "purpose": "Framework-free test of MDT Classify Band.vi: cases B1-B12 of Documentation\\LabVIEW-Design.md 8.4.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Classify Band.vi"]
+    },
+    {
+      "path": "Tests\\Voltage\\Test MDT Hysteresis Debounce.vi",
+      "builder": "tests-voltage",
+      "purpose": "Framework-free test of MDT Hysteresis Debounce.vi: cases H1-H9 of Documentation\\LabVIEW-Design.md 8.4.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Hysteresis Debounce.vi"]
+    },
+    {
+      "path": "Tests\\Voltage\\Test MDT Process Voltage Channel.vi",
+      "builder": "tests-voltage",
+      "purpose": "Framework-free test of MDT Process Voltage Channel.vi: cases P1-P15 of Documentation\\LabVIEW-Design.md 8.4.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Voltage Channel.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Voltage\\Test MDT Process Voltage.vi",
+      "builder": "tests-voltage",
+      "purpose": "Framework-free test of MDT Process Voltage.vi: cases V1-V19 of Documentation\\LabVIEW-Design.md 8.2 and 8.4.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Voltage.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Temperature\\Test MDT Process Temperature.vi",
+      "builder": "tests-temperature",
+      "purpose": "Framework-free test of MDT Process Temperature.vi: cases T1-T18 of Documentation\\LabVIEW-Design.md 8.3 and 8.4.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Temperature.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Run All MDT Tests.vi",
+      "builder": "tests-runner",
+      "purpose": "Runs the whole Milestone 1 framework-free suite: calls every Test MDT *.vi in the contract, joins their Results arrays in contract order, and summarises them with MDT Test Summary.vi. Deterministic; rerunnable any number of times.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "Total", "type": "int32", "conIdx": 15, "connection": "recommended"},
+        {"name": "Passed", "type": "int32", "conIdx": 16, "connection": "recommended"},
+        {"name": "Failed", "type": "int32", "conIdx": 17, "connection": "recommended"},
+        {"name": "Summary Text", "type": "string", "conIdx": 18, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["Test MDT Default Config.vi", "Test MDT Decode Starter.vi", "Test MDT Classify Band.vi", "Test MDT Hysteresis Debounce.vi", "Test MDT Process Voltage Channel.vi", "Test MDT Process Voltage.vi", "Test MDT Process Temperature.vi", "MDT Test Summary.vi"]
     }
   ]
 }
