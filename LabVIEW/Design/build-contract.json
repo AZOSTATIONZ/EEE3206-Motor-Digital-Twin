@@ -436,7 +436,7 @@
     {
       "path": "Tests\\Run All MDT Tests.vi",
       "builder": "tests-runner",
-      "purpose": "Runs the whole Milestone 1 framework-free suite: calls every Test MDT *.vi in the contract, joins their Results arrays in contract order, and summarises them with MDT Test Summary.vi. Deterministic; rerunnable any number of times.",
+      "purpose": "Runs the whole Milestone 1 and 2 framework-free suite: calls every Test MDT *.vi in the contract, joins their Results arrays in contract order, and summarises them with MDT Test Summary.vi. Deterministic; rerunnable any number of times.",
       "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
       "outputs": [
         {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
@@ -446,7 +446,7 @@
         {"name": "Summary Text", "type": "string", "conIdx": 18, "connection": "recommended"},
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
-      "calls": ["Test MDT Default Config.vi", "Test MDT Decode Starter.vi", "Test MDT Classify Band.vi", "Test MDT Hysteresis Debounce.vi", "Test MDT Process Voltage Channel.vi", "Test MDT Process Voltage.vi", "Test MDT Process Temperature.vi", "MDT Test Summary.vi"]
+      "calls": ["Test MDT Default Config.vi", "Test MDT Decode Starter.vi", "Test MDT Classify Band.vi", "Test MDT Hysteresis Debounce.vi", "Test MDT Process Voltage Channel.vi", "Test MDT Process Voltage.vi", "Test MDT Process Temperature.vi", "Test MDT Track Starter Sequence.vi", "Test MDT Process Overload.vi", "Test MDT Update Alarms.vi", "Test MDT Measurement Conditions.vi", "Test MDT Process Sample.vi", "Test MDT Integration Operation.vi", "Test MDT Integration Faults.vi", "MDT Test Summary.vi"]
     }
   ]
 }
