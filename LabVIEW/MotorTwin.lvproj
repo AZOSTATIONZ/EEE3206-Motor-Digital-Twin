@@ -30,6 +30,8 @@
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
+			<Item Name="Test MDT Integration Operation.vi" Type="VI" URL="../Tests/Integration/Test MDT Integration Operation.vi"/>
+			<Item Name="Test MDT Integration Faults.vi" Type="VI" URL="../Tests/Integration/Test MDT Integration Faults.vi"/>
 			<Item Name="Test MDT Process Sample.vi" Type="VI" URL="../Tests/Integration/Test MDT Process Sample.vi"/>
 			<Item Name="Test MDT Measurement Conditions.vi" Type="VI" URL="../Tests/Alarms/Test MDT Measurement Conditions.vi"/>
 			<Item Name="Test MDT Update Alarms.vi" Type="VI" URL="../Tests/Alarms/Test MDT Update Alarms.vi"/>
