@@ -566,7 +566,9 @@ PS2 fresh 1/1/1 -> alarms contain SEQ.INTERLOCK Critical, Overall Critical.
 PS3 Previous = a fresh 1/0/1 status, Data Fresh F -> Starter State Unknown, Run Status Unknown,
     Status Text `UNKNOWN - NO CURRENT DATA`, Overload State Text `UNKNOWN`, Data Fresh F,
     Voltage and Temperature equal to Previous, Alarms equal to Previous Alarms.
-PS4 Phase to Neutral 230/230/0, 1/0/1 -> VOLT.Vc Critical; 0/0/0 -> VOLT.Vc Alarm.
+PS4 Phase to Neutral 230/230/0, 1/0/1 -> VOLT.Vc Critical; 0/0/0 -> Voltage.Vc Level and the VOLT.Vc
+    condition drop to Alarm, but the alarm-list entry keeps Critical and its message (11.3: a lower
+    level does not overwrite), so Overall Level stays Critical until the entry is cleared.
 PS5 Previous Alarms [OL.TRIP inactive latched] + healthy sample + Acknowledge -> no alarms.
 PS6 error pass-through.
 
