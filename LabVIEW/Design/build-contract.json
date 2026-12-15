@@ -167,7 +167,31 @@
         {"name": "Conditions", "type": "@Conditions", "conIdx": 15, "connection": "recommended"},
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
-      "calls": ["MDT Decode Starter.vi"]
+      "calls": ["MDT Decode Starter.vi", "MDT Starter Sequence Rules.vi"]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Starter Sequence Rules.vi",
+      "builder": "m2-starter",
+      "purpose": "Private helper of MDT Track Starter Sequence.vi: steps 3-5 of Documentation\\LabVIEW-Design.md 11.1 (time rules, transition rules, worst Level and Message, new Last Stable State) from values the caller has already derived. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Starter State", "type": "@StarterState", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Starter State.ctl"},
+        {"name": "Decoder Message", "type": "string", "conIdx": 1, "connection": "recommended"},
+        {"name": "Previous Last Stable State", "type": "@StarterState", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter State.ctl"},
+        {"name": "First Frame", "type": "bool", "conIdx": 3, "connection": "recommended"},
+        {"name": "Config", "type": "@Config", "conIdx": 4, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"},
+        {"name": "Elapsed ms", "type": "uint32", "conIdx": 6, "connection": "recommended"},
+        {"name": "Star Elapsed ms", "type": "uint32", "conIdx": 7, "connection": "recommended"},
+        {"name": "Last Star Duration s", "type": "double", "conIdx": 8, "connection": "recommended"},
+        {"name": "Seq Step", "type": "uint32", "conIdx": 9, "connection": "recommended"}
+      ],
+      "outputs": [
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 14, "connection": "recommended"},
+        {"name": "Level", "type": "@Level", "conIdx": 15, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Message", "type": "string", "conIdx": 16, "connection": "recommended"},
+        {"name": "Last Stable State", "type": "@StarterState", "conIdx": 17, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter State.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
     },
     {
       "path": "SubVIs\\Processing\\MDT Process Overload.vi",
