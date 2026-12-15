@@ -14,6 +14,7 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="Processing" Type="Folder">
+			<Item Name="MDT Measurement Conditions.vi" Type="VI" URL="../SubVIs/Processing/MDT Measurement Conditions.vi"/>
 			<Item Name="MDT Update Alarms.vi" Type="VI" URL="../SubVIs/Processing/MDT Update Alarms.vi"/>
 			<Item Name="MDT Process Overload.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Overload.vi"/>
 			<Item Name="MDT Track Starter Sequence.vi" Type="VI" URL="../SubVIs/Processing/MDT Track Starter Sequence.vi"/>
@@ -28,6 +29,7 @@
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
+			<Item Name="Test MDT Measurement Conditions.vi" Type="VI" URL="../Tests/Alarms/Test MDT Measurement Conditions.vi"/>
 			<Item Name="Test MDT Update Alarms.vi" Type="VI" URL="../Tests/Alarms/Test MDT Update Alarms.vi"/>
 			<Item Name="Test MDT Process Overload.vi" Type="VI" URL="../Tests/Starter/Test MDT Process Overload.vi"/>
 			<Item Name="Test MDT Track Starter Sequence.vi" Type="VI" URL="../Tests/Starter/Test MDT Track Starter Sequence.vi"/>
