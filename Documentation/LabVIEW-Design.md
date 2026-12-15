@@ -314,3 +314,286 @@ only matters for readings constructed to sit exactly on a limit, as the tests do
 Executable (no broken wires), no unexpected coercion dots (type mismatches), error in / error out
 present, descriptions written, offline audit clean, and `LabVIEW\Scratch\Temperature_Test.vi`
 unchanged (SHA-256 13915B2ADEAF282DC301DE754C3B1C9E88E3295BA3E0BC05DB3A33567992E32A).
+
+---
+
+# Milestone 2: motor state, starter sequence and alarm processing
+
+Scope: starter-sequence tracking with timing, overload processing, the alarm list, and one VI
+that processes a whole sample into the motor Status. Link monitoring (stale/lost detection from
+frame timing and heartbeats), frame parsing, the simulator, the dashboard and hardware
+communication remain Milestone 3 or later. Milestone 2 accepts a `Data Fresh` input from its caller
+(the future link monitor) and shows UNKNOWN states when it is FALSE.
+
+All timing uses `Sample.Node Time ms` (U32). Elapsed time is `now - since` in U32 arithmetic, which
+stays correct across the 49.7-day counter wrap. All time comparisons are strict (`>`).
+
+## 9. Voltage arrangement review (before integrating voltage results)
+
+Findings from the Milestone 1 code and this design:
+
+1. **No interchange inside voltage processing.** `MDT Process Voltage Channel.vi` decides per
+   channel whether it is measured from the Config arrangement; an unmeasured channel is NaN,
+   Level Normal and raises nothing. Phase-to-neutral channels (Va, Vb, Vc) are judged against Rated
+   Phase Voltage V, line-to-line channels (Vab, Vbc, Vca) against Rated Line Voltage V.
+2. **Milestone 2 must keep the two sets distinct.** `MDT Process Sample.vi` passes the Sample to
+   `MDT Process Voltage.vi` unchanged and never copies or converts one set into the other.
+   `MDT Measurement Conditions.vi` gives each channel its own alarm code (`VOLT.Va` ... `VOLT.Vca`)
+   and names the measurement in the Source: `Voltage (phase-to-neutral)` for Va-Vc,
+   `Voltage (line-to-line)` for Vab-Vca, and `Voltage (<Unbalance Basis>)` for the unbalance.
+3. **Estimates never raise alarms.** The sqrt(3) estimated average of the unmeasured set is for
+   display only; only measured channels have levels.
+4. **A lost supply phase looks different in the two arrangements.** Phase-to-neutral: one channel
+   (e.g. Vc) drops. Line-to-line: two channels drop (Vbc and Vca), so two alarms are raised for one
+   fault. That is expected, not a duplicate.
+5. **Phase-loss criticality** uses `Motor Running = (Run Status = Running)`, i.e. the run state
+   inferred from the main contactor (section 3, item 1).
+6. **Not checked (limitations):** with arrangement Both there is no plausibility check that the line
+   set is about sqrt(3) x the phase set (which would reveal sensor wiring errors), and Config does
+   not check that Rated Line Voltage V is about sqrt(3) x Rated Phase Voltage V. A wrong rating
+   would misclassify every channel of that set. Recommended for the configuration loader
+   (Milestone 5).
+
+## 10. Milestone 2 data model (new typedefs, `LabVIEW\SubVIs\Typedefs`)
+
+| Typedef | Contents |
+|---|---|
+| MDT Alarm Condition.ctl | One condition raised this frame: Code, Source, Level (MDT Level), Message, Latch |
+| MDT Alarm.ctl | One alarm-list entry: Code, Source, Level, Message, Raised At ms, Active, Latch, Acknowledged |
+| MDT Starter Result.ctl | Starter State, Run Status, Status Text, Level, Message, Combination (U8, 4M+2S+D), Combination Since ms, Last Stable State, Star Since ms, Last Star Duration s (0 = none measured yet), Last Seq, Initialized |
+| MDT Overload Result.ctl | Tripped, State Text, Level, Trip Since ms, Trip Starter State, Trip Temperature C, Previous Main Closed, Initialized |
+| MDT Status.ctl | Updated At ms, Data Fresh, Starter (MDT Starter Result), Overload (MDT Overload Result), Voltage (MDT Voltage Result), Temperature (MDT Temperature Result), Overall Level |
+
+Alarm lists are arrays of MDT Alarm and condition lists arrays of MDT Alarm Condition. They are
+kept outside MDT Status, because a typedef element inside an array cannot be bound inside another
+typedef. The default (all-zero) MDT Status is the correct initial state: Starter State and Run
+Status Unknown, Data Fresh FALSE.
+
+Alarm codes: `SEQ.INTERLOCK`, `SEQ.GAP`, `SEQ.STAR_OVERDUE`, `SEQ.EARLY`, `SEQ.ABORT`,
+`SEQ.NO_STAR`, `SEQ.REVERSE`, `OL.TRIP`, `OL.ENERGISED`, `OL.START`, `VOLT.Va`, `VOLT.Vb`,
+`VOLT.Vc`, `VOLT.Vab`, `VOLT.Vbc`, `VOLT.Vca`, `VOLT.UNB`, `TEMP.HIGH`, `TEMP.SENSOR`.
+
+## 11. Milestone 2 processing
+
+### 11.1 `MDT Track Starter Sequence.vi` (Sample, Config, Previous Starter -> Starter, Conditions)
+
+Reuses `MDT Decode Starter.vi` for State, Run Status, Status Text and the interlock message.
+`now` = Node Time ms, `code` = 4M + 2S + D.
+
+1. **Restart / first frame.** If not Previous.Initialized, or `Seq < Previous.Last Seq` (node
+   restarted): treat as a first frame - Combination Since = now; Last Stable State = current state
+   if it is Off, Star or Delta, else Unknown; Star Since = now if Star; no transition rules
+   (step 4); time rules (step 3) still apply with elapsed 0.
+2. Otherwise Combination Since = now if `code != Previous.Combination`, else kept.
+   If Previous.Combination = 6 (star) and code != 6: Last Star Duration s =
+   (now - Previous.Star Since) / 1000. If code = 6 and Previous.Combination != 6: Star Since = now.
+3. **Time rules** (elapsed = now - Combination Since):
+
+| Condition | Code | Level | Latch | Message |
+|---|---|---|---|---|
+| Invalid (code 3 or 7) | SEQ.INTERLOCK | Critical | T | decoder message |
+| code 4, 2 or 1 and elapsed > Transition Max ms | SEQ.GAP | Alarm | T | decoder message + ` for more than <Transition Max ms> ms` |
+| code 6 and (now - Star Since) > Star Time Max s x 1000 | SEQ.STAR_OVERDUE | Warning | F | `Star-to-delta changeover overdue (<s> s in star)` |
+
+4. **Transition rules**, only when the current state is a stable one (Off, Star, Delta), it differs
+   from Previous.Last Stable State, and Previous.Last Stable State is not Unknown:
+
+| From -> To | Code | Level | Latch | Message |
+|---|---|---|---|---|
+| Off -> Star | - | | | normal start |
+| Star -> Delta, Last Star Duration s < Star Time Min s | SEQ.EARLY | Warning | T | `Changeover too early (<d> s in star)` |
+| Star -> Delta, otherwise | - | | | normal changeover |
+| Star -> Off | SEQ.ABORT | Info | T | `Start abandoned during star` |
+| Delta -> Off | - | | | normal stop |
+| Off -> Delta, `Seq - Previous.Last Seq > 1` | SEQ.NO_STAR | Info | T | `Star stage not observed (frames missed)` |
+| Off -> Delta, otherwise | SEQ.NO_STAR | Warning | T | `Started without star stage` |
+| Delta -> Star | SEQ.REVERSE | Alarm | T | `Back to star without stopping` |
+
+   Then Last Stable State = the current state (whenever the current state is stable).
+5. Level = the worst level among this frame's conditions (Normal if none); Message = the message of
+   the first condition with that level ("" if none). Last Seq = Seq; Initialized = TRUE.
+   Source of every condition = `Starter`.
+
+### 11.2 `MDT Process Overload.vi` (Sample, Config, Previous Starter State, Previous Overload -> Overload, Conditions)
+
+OL = Sample.Overload Tripped, M = Sample.Main Closed, now = Node Time ms.
+
+- A trip starts (rising edge) when OL and (not Previous.Tripped or not Previous.Initialized):
+  Trip Since = now, Trip Starter State = the `Previous Starter State` input (the state in the
+  frame before the trip), Trip Temperature C = Sample.Temperature C. Otherwise these are kept.
+- Not OL: Tripped F, State Text `HEALTHY`, Level Normal, no conditions.
+- OL: Tripped T and condition `OL.TRIP` (Alarm, latch, `Overload relay tripped (starter state at
+  trip: <Trip Starter State>)`), plus:
+  - **start while tripped** = Previous.Initialized and Previous.Tripped and not Previous.Previous
+    Main Closed and M: State Text `TRIPPED - START WHILE TRIPPED`, Level Critical, condition
+    `OL.START` (Critical, latch, `Start attempted while overload tripped`);
+  - else **still energised** = M and (now - Trip Since) > Overload Dropout Timeout s x 1000:
+    State Text `TRIPPED - MOTOR STILL ENERGISED`, Level Critical, condition `OL.ENERGISED`
+    (Critical, latch, `Overload tripped but main contactor still closed after <t> s`);
+  - else State Text `TRIPPED`, Level Alarm.
+- Previous Main Closed = M; Initialized = TRUE. Source = `Overload`.
+- The overload is evaluated independently of the starter state's validity. Limitation: the
+  normally-open 97-98 contact is not fail-safe (section 7).
+
+### 11.3 `MDT Update Alarms.vi` (Previous Alarms, Conditions, Node Time ms, Acknowledge, Hold Active -> Alarms, Worst Level)
+
+1. If Hold Active is FALSE: every previous entry gets Active = (its Code is among the Conditions).
+   If TRUE (no current data): Active flags are left as they are.
+2. For each condition (the first occurrence of a code wins), unless Hold Active is TRUE:
+   - Code already listed: if the condition's Level is higher than the entry's, the entry takes that
+     Level and Message and Acknowledged becomes FALSE (an escalation needs a new acknowledgement).
+     If the level is equal, the Message is updated; if lower, the entry keeps its Level and Message.
+     Latch = entry Latch OR condition Latch. Raised At ms is kept.
+   - Code new: append {Code, Source, Level, Message, Raised At ms = now, Active T, Latch,
+     Acknowledged F}.
+3. If Acknowledge: every entry gets Acknowledged = TRUE.
+4. Remove every entry that is not Active and (not Latch or Acknowledged).
+5. Worst Level = the highest Level among the remaining entries (Normal if none). Never use
+   Max & Min or arithmetic on the Level enum (defect D1).
+Existing entries keep their order; new ones are appended in condition order.
+
+### 11.4 `MDT Measurement Conditions.vi` (Voltage Result, Temperature Result -> Conditions)
+
+Helper of Process Sample; it keeps the voltage arrangement distinction (section 9, item 2).
+In this order: for each of Va, Vb, Vc, Vab, Vbc, Vca whose Level is not Normal, a condition
+Code `VOLT.<name>`, Source `Voltage (phase-to-neutral)` (Va-Vc) or `Voltage (line-to-line)`
+(Vab-Vca), Level = the channel Level, Latch = (Level >= Alarm), Message = the entry of
+Voltage.Messages that begins with `<name>: ` (fallback `<name>: <Level>`). Then, if Unbalance Level
+is not Normal: `VOLT.UNB`, Source `Voltage (<Unbalance Basis>)`, Message = the Messages entry
+beginning `Unbalance: ` (fallback `Unbalance: <Level>`), Latch = (Level >= Alarm). Then, if the
+temperature Level is not Normal: Code `TEMP.SENSOR` if Sensor Fault else `TEMP.HIGH`, Source
+`Temperature`, Message = Temperature.Message, Latch = (Level >= Alarm).
+
+### 11.5 `MDT Process Sample.vi` (Sample, Config, Data Fresh, Acknowledge, Previous Status, Previous Alarms -> Status, Alarms)
+
+Data Fresh TRUE:
+1. Track Starter Sequence (Sample, Config, Previous Status.Starter).
+2. Process Overload (Sample, Config, Previous Status.Starter.Starter State, Previous Status.Overload).
+3. Motor Running = (new Starter.Run Status = Running).
+4. Process Voltage (Sample, Config, Motor Running, Previous Status.Voltage).
+5. Process Temperature (Sample, Config, Previous Status.Temperature).
+6. Measurement Conditions (Voltage, Temperature).
+7. Update Alarms (Previous Alarms, starter + overload + measurement conditions in that order,
+   Node Time ms, Acknowledge, Hold Active F).
+8. Status = {Updated At ms = Node Time ms, Data Fresh T, Starter, Overload, Voltage, Temperature,
+   Overall Level = Worst Level}.
+
+Data Fresh FALSE (the caller has no current data - Milestone 3 decides when): the Sample is not
+used. Status = Previous Status with Data Fresh F, Starter.Starter State = Unknown, Starter.Run
+Status = Unknown, Starter.Status Text = `UNKNOWN - NO CURRENT DATA`, Overload.State Text =
+`UNKNOWN`. The other Starter fields (timing context), the Overload trip record, and the Voltage and
+Temperature results are kept as last known. Alarms = Update Alarms (Previous Alarms, no conditions,
+Previous Status.Updated At ms, Acknowledge, Hold Active T), so no alarm is cleared because data is
+missing, but acknowledgement still works. Overall Level = Worst Level. The communication-loss alarm
+itself is raised by the Milestone 3 link monitor.
+
+Pane: pattern 4835 (Sample 0, Config 1, Data Fresh 2, Acknowledge 3, Previous Status 4, Previous
+Alarms 5, error in 7; Status 20, Alarms 21, error out 27). Every other Milestone 2 VI uses 4834.
+
+## 12. Milestone 2 tests (framework-free, `LabVIEW\Tests`, rules of 8.4)
+
+Config = Default Config with the named fields changed; Debounce Frames 1 unless stated. A case
+"A -> B" is two or more calls; each call gets the previous call's result as Previous. Times in ms.
+Frames are written M/S/D, with Seq increasing by 1 unless stated.
+
+**`Tests\Starter\Test MDT Track Starter Sequence.vi`**
+TS1 first frame 0/0/0 -> Off, Stopped, Last Stable Off, Initialized T, no conditions.
+TS2 first frame 1/1/0 at 1000 -> Star, Running, Star Since 1000, Last Stable Star, no conditions.
+TS3 0/0/0 @0 -> 1/1/0 @1000 -> 1/0/1 @9000 -> Last Star Duration 8.0, Last Stable Delta, no conditions.
+TS4 1/1/0 @0 -> 1/1/0 @15000 -> no condition; -> 1/1/0 @15001 -> SEQ.STAR_OVERDUE Warning, Latch F.
+TS5 0/0/0 @0 -> 1/1/0 @100 -> 1/0/1 @1600 -> Last Star Duration 1.5, SEQ.EARLY Warning, Latch T.
+TS6 0/0/0 @0 -> 1/1/0 @100 -> 1/0/0 @8100 -> Transition, Running, no condition, Last Star Duration 8.0
+    -> 1/0/1 @8200 -> Delta, no condition.
+TS7 1/0/0 @0 -> 1/0/0 @500 -> no condition; -> 1/0/0 @501 -> SEQ.GAP Alarm, Latch T.
+TS8 0/1/0 held 501 ms -> SEQ.GAP, Message contains `Star closed without main`;
+    0/0/1 held 501 ms -> SEQ.GAP, Message contains `Delta closed without main`.
+TS9 1/1/1 -> Invalid, Running, SEQ.INTERLOCK Critical, Latch T; 0/1/1 -> Invalid, Stopped, Critical.
+TS10 0/0/0 -> 1/1/0 @100 -> 1/0/1 @8100 -> 1/1/0 @9000 -> SEQ.REVERSE Alarm.
+TS11 0/0/0 -> 1/1/0 @100 -> 0/0/0 @3000 -> SEQ.ABORT Info, Latch T.
+TS12 0/0/0 Seq 1 -> 1/0/1 Seq 2 -> SEQ.NO_STAR Warning; 0/0/0 Seq 1 -> 1/0/1 Seq 5 -> SEQ.NO_STAR Info.
+TS13 0/0/0 -> 1/1/0 @100 -> 1/0/1 @8100 -> 0/0/0 @20000 -> no condition (normal stop), Last Stable Off.
+TS14 1/0/1 Seq 100 -> 0/0/0 Seq 1 (node restart) -> no condition, Last Stable Off, Last Seq 1.
+TS15 error pass-through.
+
+**`Tests\Starter\Test MDT Process Overload.vi`** (Previous Starter State Delta unless stated)
+OV1 OL F, M T -> HEALTHY, Normal, no conditions, Tripped F.
+OV2 first frame OL T, M F, Temperature 55 @2000 -> TRIPPED, Alarm, conditions [OL.TRIP], Trip Since 2000,
+    Trip Starter State Delta, Trip Temperature C 55.
+OV3 OL F M T @0 -> OL T M T @1000 -> TRIPPED, Alarm, Trip Since 1000.
+OV4 ... -> OL T M T @4000 -> TRIPPED (not yet); -> OL T M T @4001 -> TRIPPED - MOTOR STILL ENERGISED,
+    Critical, conditions [OL.TRIP, OL.ENERGISED].
+OV5 OL T M F -> OL T M T -> TRIPPED - START WHILE TRIPPED, Critical, conditions [OL.TRIP, OL.START].
+OV6 OL T M F @1000 (Previous Starter State Star) -> OL F M F @5000 -> HEALTHY, Normal, no conditions,
+    Trip Starter State still Star, Trip Since still 1000.
+OV7 first frame OL T, M T -> TRIPPED, Alarm (not START: no previous frame).
+OV8 error pass-through.
+
+**`Tests\Alarms\Test MDT Update Alarms.vi`** (W = Warning, A = Alarm)
+UA1 [] + [X W latch F] @100 -> [X W Active T Ack F Raised At 100], Worst Warning.
+UA2 [X W active, latch F] + [] -> [], Worst Normal.
+UA3 [] + [Y A latch T] -> then + [] -> [Y Active F], Worst Alarm.
+UA4 [Y A inactive latched] + [] + Acknowledge -> [], Worst Normal.
+UA5 [Y A active latched] + [Y A] + Acknowledge -> [Y Active T Ack T].
+UA6 [X W Ack T latch F active] + [X A latch T msg "m2"] -> [X A Latch T Ack F Message "m2"].
+UA7 [Y A latched active msg "m1"] + [Y W msg "m3"] -> Level A, Message "m1".
+UA8 [X W active latch F] + [] + Hold Active -> [X W Active T].
+UA9 [Y A inactive latched] + [] + Hold Active + Acknowledge -> [].
+UA10 [] + [P W, Q A latch T] -> [P, Q] in that order, Worst Alarm.
+UA11 [X W Raised At 100 active] + [X W] @900 -> Raised At still 100.
+UA12 [] + [X W, X A] -> one entry X (first occurrence: W).
+UA13 error pass-through.
+
+**`Tests\Alarms\Test MDT Measurement Conditions.vi`** (inputs from Process Voltage / Process
+Temperature called with the stated Sample and Config, or constructed results)
+MC1 all Normal -> no conditions.
+MC2 Phase to Neutral, 215 x3 -> VOLT.Va, VOLT.Vb, VOLT.Vc, each Source `Voltage (phase-to-neutral)`,
+    Warning, Latch F, Message beginning with its own channel name (`Va: ` ...); no VOLT.UNB.
+MC3 Line to Line, Vab 359.9, Vbc Vca 400 -> VOLT.Vab, Source `Voltage (line-to-line)`, Alarm, Latch T
+    (plus VOLT.UNB, Source `Voltage (NEMA line-voltage unbalance)`).
+MC4 Line to Line 400/180/180 Running -> VOLT.Vbc and VOLT.Vca Critical, line-to-line (one lost phase,
+    two channels); no VOLT.Va/Vb/Vc.
+MC5 Phase to Neutral 230/230/0 Running -> VOLT.Vc Critical, phase-to-neutral; no VOLT.Vab/Vbc/Vca.
+MC6 temperature -127 -> TEMP.SENSOR Alarm Latch T; temperature 72 -> TEMP.HIGH Warning Latch F.
+MC7 constructed Voltage Result with Va Warning and empty Messages -> Message `Va: Warning`.
+MC8 order: Phase to Neutral 215/230/230 (Va Warning, unbalance 4.44 % Warning) with 72 C -> codes
+    VOLT.Va, VOLT.UNB, TEMP.HIGH in that order; VOLT.UNB Source `Voltage (Phase-voltage magnitude unbalance)`.
+MC9 error pass-through.
+
+**`Tests\Integration\Test MDT Process Sample.vi`** (unit level)
+PS1 default Previous, fresh, 0/0/0, Line to Line 400 x3, 40 C, @1000 -> Data Fresh T, Updated At 1000,
+    Off, Stopped, HEALTHY, arrangement Line to Line, Overall Normal, no alarms.
+PS2 fresh 1/1/1 -> alarms contain SEQ.INTERLOCK Critical, Overall Critical.
+PS3 Previous = a fresh 1/0/1 status, Data Fresh F -> Starter State Unknown, Run Status Unknown,
+    Status Text `UNKNOWN - NO CURRENT DATA`, Overload State Text `UNKNOWN`, Data Fresh F,
+    Voltage and Temperature equal to Previous, Alarms equal to Previous Alarms.
+PS4 Phase to Neutral 230/230/0, 1/0/1 -> VOLT.Vc Critical; 0/0/0 -> VOLT.Vc Alarm.
+PS5 Previous Alarms [OL.TRIP inactive latched] + healthy sample + Acknowledge -> no alarms.
+PS6 error pass-through.
+
+**`Tests\Integration\Test MDT Integration Operation.vi`** and **`...Faults.vi`** - multi-frame
+scenarios through Process Sample, one Results element per scenario (Detail names the failing frame
+and field). Line to Line 400 x3 and 40 C unless stated.
+I1 normal start/run/stop: 0/0/0 @0, 1/1/0 @2000, 1/1/0 @10000, 1/0/0 @10100, 1/0/1 @10200,
+   1/0/1 @20000, 0/0/0 @22000 -> states Off, Star, Star, Transition, Delta, Delta, Off;
+   Last Star Duration 8.1; no alarms at the end; Overall Normal.
+I2 overload trip, contactors drop out: 1/0/1 @0, OL+1/0/1 @5000, OL+0/0/0 @6000, 0/0/0 @8000
+   (relay reset), 0/0/0 @9000 + Acknowledge -> OL.TRIP present (Active F) after the reset,
+   Trip Starter State Delta, no alarms after the acknowledgement.
+I3 overload trip, contactor stays closed: 1/0/1 @0, OL+1/0/1 @1000, OL+1/0/1 @4001 ->
+   TRIPPED - MOTOR STILL ENERGISED, OL.ENERGISED Critical.
+I4 interlock failure: 0/0/0 @0, 1/1/1 @1000 -> RUNNING - INVALID, SEQ.INTERLOCK Critical latched,
+   Overall Critical.
+I5 phase loss while running, Line to Line: 1/0/1 with 400/180/180 -> VOLT.Vbc and VOLT.Vca Critical,
+   Source line-to-line.
+I6 the same fault measured Phase to Neutral: 1/0/1 with 230/230/0 -> VOLT.Vc Critical,
+   phase-to-neutral, no line-to-line codes.
+I7 temperature sensor fault while running: 1/0/1 -127 C @0, 1/0/1 40 C @2000 -> TEMP.SENSOR present
+   (Active F, latched); 1/0/1 40 C @4000 + Acknowledge -> no alarms.
+I8 stale data: 1/0/1 215 x3 Phase to Neutral @0 fresh (three VOLT warnings active), then one call
+   with Data Fresh F, then 1/0/1 @6000 fresh -> the stale call shows Starter State and Run Status
+   Unknown, Overload `UNKNOWN`, Data Fresh F and the same three warnings still Active; the last call
+   shows Delta, Running, Data Fresh T.
+I9 changeover overdue: 0/0/0 @0, 1/1/0 @1000, 1/1/0 @16001 -> SEQ.STAR_OVERDUE Warning active;
+   1/0/1 @17000 -> warning gone (non-latching).
+I10 start without star: 0/0/0 Seq 1, 1/0/1 Seq 2 -> SEQ.NO_STAR Warning latched.
+Integration Operation = I1, I8, I9, I10; Integration Faults = I2-I7.

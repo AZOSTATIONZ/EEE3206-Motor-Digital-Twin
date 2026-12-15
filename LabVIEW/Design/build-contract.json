@@ -1,5 +1,5 @@
 {
-  "application": "EEE3206 Motor Digital Twin - Milestone 1",
+  "application": "EEE3206 Motor Digital Twin - Milestones 1 and 2",
   "root": "..",
   "project": "MotorTwin.lvproj",
   "panePattern": 4834,
@@ -13,7 +13,12 @@
     "Channel": "cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}",
     "VoltageResult": "cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}",
     "TemperatureResult": "cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}",
-    "TestResults": "array{cluster{string.Test,string.Case,bool.Passed,string.Detail}}"
+    "TestResults": "array{cluster{string.Test,string.Case,bool.Passed,string.Detail}}",
+    "StarterResult": "cluster{uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Starter State,uint16{Unknown,Stopped,Running}.Run Status,string.Status Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint8.Combination,uint32.Combination Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Last Stable State,uint32.Star Since ms,double.Last Star Duration s,uint32.Last Seq,bool.Initialized}",
+    "OverloadResult": "cluster{bool.Tripped,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Trip Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Trip Starter State,double.Trip Temperature C,bool.Previous Main Closed,bool.Initialized}",
+    "Conditions": "array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,bool.Latch}}",
+    "Alarms": "array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint32.Raised At ms,bool.Active,bool.Latch,bool.Acknowledged}}",
+    "Status": "cluster{uint32.Updated At ms,bool.Data Fresh,cluster{uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Starter State,uint16{Unknown,Stopped,Running}.Run Status,string.Status Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint8.Combination,uint32.Combination Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Last Stable State,uint32.Star Since ms,double.Last Star Duration s,uint32.Last Seq,bool.Initialized}.Starter,cluster{bool.Tripped,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Trip Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Trip Starter State,double.Trip Temperature C,bool.Previous Main Closed,bool.Initialized}.Overload,cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}.Voltage,cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}.Temperature,uint16{Normal,Info,Warning,Alarm,Critical}.Overall Level}"
   },
   "vis": [
     {
@@ -146,6 +151,170 @@
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
       "calls": ["MDT Classify Band.vi", "MDT Hysteresis Debounce.vi"]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Track Starter Sequence.vi",
+      "builder": "m2-starter",
+      "purpose": "Tracks the star-delta starter sequence over frames per Documentation\\LabVIEW-Design.md 11.1: decodes the contacts with MDT Decode Starter.vi, keeps combination timing and the last stable state in the Starter Result, raises SEQ.* conditions (interlock, gap, star overdue, early changeover, abort, no star, reverse). error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Previous Starter", "type": "@StarterResult", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Starter", "type": "@StarterResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter Result.ctl"},
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 15, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Decode Starter.vi"]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Process Overload.vi",
+      "builder": "m2-overload",
+      "purpose": "Processes the overload relay contact per Documentation\\LabVIEW-Design.md 11.2: trip record on the rising edge, TRIPPED / TRIPPED - MOTOR STILL ENERGISED / TRIPPED - START WHILE TRIPPED states, OL.* conditions. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Previous Starter State", "type": "@StarterState", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Starter State.ctl"},
+        {"name": "Previous Overload", "type": "@OverloadResult", "conIdx": 3, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Overload Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Overload", "type": "@OverloadResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Overload Result.ctl"},
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 15, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Update Alarms.vi",
+      "builder": "m2-alarms",
+      "purpose": "Maintains the alarm list per Documentation\\LabVIEW-Design.md 11.3: activity from this frame's conditions (or held when Hold Active), escalation, latching, acknowledgement and removal; Worst Level of the remaining entries. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Previous Alarms", "type": "@Alarms", "conIdx": 0, "connection": "recommended"},
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 1, "connection": "required"},
+        {"name": "Node Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Acknowledge", "type": "bool", "conIdx": 3, "connection": "recommended"},
+        {"name": "Hold Active", "type": "bool", "conIdx": 4, "connection": "recommended"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 14, "connection": "recommended"},
+        {"name": "Worst Level", "type": "@Level", "conIdx": 15, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Measurement Conditions.vi",
+      "builder": "m2-sample",
+      "purpose": "Turns voltage and temperature results into alarm conditions per Documentation\\LabVIEW-Design.md 11.4, keeping phase-to-neutral and line-to-line channels distinct (codes VOLT.<channel>, Source names the measurement). error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Voltage", "type": "@VoltageResult", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Voltage Result.ctl"},
+        {"name": "Temperature", "type": "@TemperatureResult", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Temperature Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Processing\\MDT Process Sample.vi",
+      "builder": "m2-sample",
+      "panePattern": 4835,
+      "purpose": "Processes one sample into the motor Status and alarm list per Documentation\\LabVIEW-Design.md 11.5; with Data Fresh FALSE shows UNKNOWN starter/run/overload states and holds the alarm activity. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "Data Fresh", "type": "bool", "conIdx": 2, "connection": "required"},
+        {"name": "Acknowledge", "type": "bool", "conIdx": 3, "connection": "recommended"},
+        {"name": "Previous Status", "type": "@Status", "conIdx": 4, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Status.ctl"},
+        {"name": "Previous Alarms", "type": "@Alarms", "conIdx": 5, "connection": "recommended"},
+        {"name": "error in", "type": "@Err", "conIdx": 7, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Status", "type": "@Status", "conIdx": 20, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Status.ctl"},
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 21, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 27, "connection": "recommended"}
+      ],
+      "calls": ["MDT Track Starter Sequence.vi", "MDT Process Overload.vi", "MDT Process Voltage.vi", "MDT Process Temperature.vi", "MDT Measurement Conditions.vi", "MDT Update Alarms.vi"]
+    },
+    {
+      "path": "Tests\\Starter\\Test MDT Track Starter Sequence.vi",
+      "builder": "m2-starter",
+      "purpose": "Framework-free test of MDT Track Starter Sequence.vi: cases TS1-TS15 of Documentation\\LabVIEW-Design.md 12.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Track Starter Sequence.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Starter\\Test MDT Process Overload.vi",
+      "builder": "m2-overload",
+      "purpose": "Framework-free test of MDT Process Overload.vi: cases OV1-OV8 of Documentation\\LabVIEW-Design.md 12.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Overload.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Alarms\\Test MDT Update Alarms.vi",
+      "builder": "m2-alarms",
+      "purpose": "Framework-free test of MDT Update Alarms.vi: cases UA1-UA13 of Documentation\\LabVIEW-Design.md 12.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Update Alarms.vi"]
+    },
+    {
+      "path": "Tests\\Alarms\\Test MDT Measurement Conditions.vi",
+      "builder": "m2-sample",
+      "purpose": "Framework-free test of MDT Measurement Conditions.vi: cases MC1-MC9 of Documentation\\LabVIEW-Design.md 12.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Measurement Conditions.vi", "MDT Process Voltage.vi", "MDT Process Temperature.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Integration\\Test MDT Process Sample.vi",
+      "builder": "m2-sample",
+      "purpose": "Framework-free test of MDT Process Sample.vi: cases PS1-PS6 of Documentation\\LabVIEW-Design.md 12.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Sample.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Integration\\Test MDT Integration Operation.vi",
+      "builder": "m2-integration",
+      "purpose": "Multi-frame integration scenarios I1, I8, I9, I10 through MDT Process Sample.vi (Documentation\\LabVIEW-Design.md 12), one Results element per scenario.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Sample.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Integration\\Test MDT Integration Faults.vi",
+      "builder": "m2-integration",
+      "purpose": "Multi-frame integration scenarios I2-I7 through MDT Process Sample.vi (Documentation\\LabVIEW-Design.md 12), one Results element per scenario.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Process Sample.vi", "MDT Default Config.vi"]
     },
     {
       "path": "Tests\\Support\\MDT Test Summary.vi",

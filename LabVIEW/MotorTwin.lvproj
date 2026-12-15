@@ -14,32 +14,37 @@
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
 		<Item Name="Processing" Type="Folder">
-			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
-			<Item Name="MDT Process Temperature.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Temperature.vi"/>
 			<Item Name="MDT Classify Band.vi" Type="VI" URL="../SubVIs/Processing/MDT Classify Band.vi"/>
-			<Item Name="MDT Hysteresis Debounce.vi" Type="VI" URL="../SubVIs/Processing/MDT Hysteresis Debounce.vi"/>
-			<Item Name="MDT Process Voltage Channel.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage Channel.vi"/>
-			<Item Name="MDT Process Voltage.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage.vi"/>
 			<Item Name="MDT Decode Starter.vi" Type="VI" URL="../SubVIs/Processing/MDT Decode Starter.vi"/>
 			<Item Name="MDT Default Config.vi" Type="VI" URL="../SubVIs/Processing/MDT Default Config.vi"/>
+			<Item Name="MDT Hysteresis Debounce.vi" Type="VI" URL="../SubVIs/Processing/MDT Hysteresis Debounce.vi"/>
+			<Item Name="MDT Process Temperature.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Temperature.vi"/>
+			<Item Name="MDT Process Voltage Channel.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage Channel.vi"/>
+			<Item Name="MDT Process Voltage.vi" Type="VI" URL="../SubVIs/Processing/MDT Process Voltage.vi"/>
+			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
-			<Item Name="Run All MDT Tests.vi" Type="VI" URL="../Tests/Run All MDT Tests.vi"/>
+			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
-			<Item Name="Test MDT Default Config.vi" Type="VI" URL="../Tests/Core/Test MDT Default Config.vi"/>
-			<Item Name="Test MDT Decode Starter.vi" Type="VI" URL="../Tests/Core/Test MDT Decode Starter.vi"/>
+			<Item Name="Run All MDT Tests.vi" Type="VI" URL="../Tests/Run All MDT Tests.vi"/>
 			<Item Name="Test MDT Classify Band.vi" Type="VI" URL="../Tests/Voltage/Test MDT Classify Band.vi"/>
+			<Item Name="Test MDT Decode Starter.vi" Type="VI" URL="../Tests/Core/Test MDT Decode Starter.vi"/>
+			<Item Name="Test MDT Default Config.vi" Type="VI" URL="../Tests/Core/Test MDT Default Config.vi"/>
 			<Item Name="Test MDT Hysteresis Debounce.vi" Type="VI" URL="../Tests/Voltage/Test MDT Hysteresis Debounce.vi"/>
+			<Item Name="Test MDT Process Temperature.vi" Type="VI" URL="../Tests/Temperature/Test MDT Process Temperature.vi"/>
 			<Item Name="Test MDT Process Voltage Channel.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage Channel.vi"/>
 			<Item Name="Test MDT Process Voltage.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage.vi"/>
-			<Item Name="Test MDT Process Temperature.vi" Type="VI" URL="../Tests/Temperature/Test MDT Process Temperature.vi"/>
-			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 		</Item>
 		<Item Name="Typedefs" Type="Folder">
+			<Item Name="MDT Status.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Status.ctl"/>
+			<Item Name="MDT Alarm Condition.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Condition.ctl"/>
+			<Item Name="MDT Alarm.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm.ctl"/>
 			<Item Name="MDT Config.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Config.ctl"/>
 			<Item Name="MDT Level.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Level.ctl"/>
+			<Item Name="MDT Overload Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Overload Result.ctl"/>
 			<Item Name="MDT Run Status.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Run Status.ctl"/>
 			<Item Name="MDT Sample.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sample.ctl"/>
+			<Item Name="MDT Starter Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Starter Result.ctl"/>
 			<Item Name="MDT Starter State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Starter State.ctl"/>
 			<Item Name="MDT Temperature Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Temperature Result.ctl"/>
 			<Item Name="MDT Voltage Arrangement.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Arrangement.ctl"/>
