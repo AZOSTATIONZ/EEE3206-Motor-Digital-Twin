@@ -599,3 +599,247 @@ I9 changeover overdue: 0/0/0 @0, 1/1/0 @1000, 1/1/0 @16001 -> SEQ.STAR_OVERDUE W
    1/0/1 @17000 -> warning gone (non-latching).
 I10 start without star: 0/0/0 Seq 1, 1/0/1 Seq 2 -> SEQ.NO_STAR Warning latched.
 Integration Operation = I1, I8, I9, I10; Integration Faults = I2-I7.
+
+# Milestone 3: communication monitoring and data integrity
+
+Scope: link states from frame timing and gateway heartbeats, sequence-number checks (gaps, duplicates,
+node restarts), rejection of invalid packets, communication alarms in the alarm list, and one VI that
+runs a whole monitoring cycle (link check, motor processing, alarms). Frame text parsing, the
+checksum, the simulator, the dashboard and the serial (VISA) port are not part of Milestone 3: the
+simulator and dashboard are Milestone 4, which also brings the frame format and parser that set
+`Packet.Valid`.
+
+## 13. Link model and assumptions
+
+1. **Who sends what.** ESP32 #1 sends a Data frame every Frame Period s plus an event frame on every
+   contactor or overload change (section 3, item 3). Every Data frame, periodic or event, carries the
+   next `Seq` (U32, +1 per frame) and the node's own `Node Time ms`. ESP32 #2 (gateway) forwards each
+   LoRa frame over USB and sends its own Heartbeat at an interval shorter than Heartbeat Timeout s.
+   Any packet from the gateway (Data, Heartbeat, or one that fails validation) proves the gateway and
+   the USB link are alive; only an accepted Data frame proves the motor node is alive.
+2. **Packets reach LabVIEW already decoded** as `MDT Packet.ctl` (Kind, Valid, Sample). `Valid` is
+   FALSE when the parser rejected the frame (format or checksum). Milestone 4 supplies the parser.
+3. **Clock.** Link timing uses `PC Time ms`, the caller's millisecond tick (LabVIEW Tick Count),
+   U32 with wrap-safe subtraction. Motor timing keeps using `Node Time ms` (section 3, item 3). The
+   PC clock never enters the motor processing.
+4. **Limits come from Config** (no timing constant anywhere else), all compared strictly (`>`):
+   Stale ms = Stale Factor x Frame Period s x 1000 (6000), Lost ms = Lost Factor x Frame Period s x
+   1000 (20000), Heartbeat ms = Heartbeat Timeout s x 1000 (15000).
+5. **Order.** A single LoRa hop and a serial line deliver frames in order, so a repeated frame has the
+   same Seq as the last one. A frame whose Seq goes backwards is a node restart only if its node clock
+   also went backwards; otherwise it is rejected as invalid. A delayed old frame that also carries an
+   older node time cannot be told from a restart (limitation, section 16).
+
+## 14. Milestone 3 data model (new typedefs, `LabVIEW\SubVIs\Typedefs`)
+
+| Typedef | Kind | Contents |
+|---|---|---|
+| MDT Link State.ctl | enum | No Data, OK, Stale, Node Lost, Gateway Lost |
+| MDT Packet Kind.ctl | enum | None, Data, Heartbeat |
+| MDT Packet Verdict.ctl | enum | None, Accepted, Heartbeat, Duplicate, Invalid |
+| MDT Packet.ctl | cluster | Kind (Packet Kind), Valid, Sample (MDT Sample) |
+| MDT Link Result.ctl | cluster | State (Link State), State Text, Level, Message, Initialized, Started At ms, Gateway Seen, Last Gateway Rx ms, Gateway Age ms, Data Seen, Last Data Rx ms, Data Age ms, Last Seq, Last Node Time ms, Last Verdict (Packet Verdict), Gap Frames, Restart Detected, Frames Accepted, Heartbeats, Duplicates, Invalid Packets, Missed Frames, Restarts |
+| MDT Monitor.ctl | cluster | Link (Link Result), Status (MDT Status), Motor Alarms, Link Alarms (each an array of MDT Alarm) |
+
+All times and counters are U32. The all-zero value of each cluster is the correct initial state.
+`Last Verdict`, `Gap Frames` and `Restart Detected` describe the current call only.
+
+Alarm codes (Source `Link`): `COMM.NO_DATA`, `COMM.STALE`, `COMM.NODE_LOST`, `COMM.GATEWAY_LOST`,
+`COMM.SEQ_GAP`, `COMM.INVALID`, `COMM.RESTART`. Duplicates are counted but raise no alarm (a
+repeated LoRa frame is harmless once rejected).
+
+## 15. Milestone 3 behaviour
+
+### 15.1 `MDT Packet Sequence.vi` (Packet, PC Time ms, Previous Link -> Link, Accept Sample)
+
+Link starts as Previous Link with Last Verdict None, Gap Frames 0, Restart Detected F; Accept Sample F.
+1. Kind None: nothing else changes.
+2. Any other Kind, valid or not: Gateway Seen T, Last Gateway Rx ms = PC Time ms.
+3. Valid F (any Kind): Invalid Packets + 1, Last Verdict Invalid. Nothing else.
+4. Heartbeat, Valid T: Heartbeats + 1, Last Verdict Heartbeat.
+5. Data, Valid T, with S = Sample.Seq and N = Sample.Node Time ms:
+   - not Data Seen: accept.
+   - S = Last Seq: Duplicates + 1, Last Verdict Duplicate (rejected whatever its content).
+   - S < Last Seq and N < Last Node Time ms: node restart. Restarts + 1, Restart Detected T, accept.
+   - S < Last Seq and N >= Last Node Time ms: Invalid Packets + 1, Last Verdict Invalid.
+   - S > Last Seq: Gap Frames = S - Last Seq - 1, Missed Frames + Gap Frames, accept.
+
+   Accept: Accept Sample T, Last Verdict Accepted, Frames Accepted + 1, Data Seen T,
+   Last Data Rx ms = PC Time ms, Last Seq = S, Last Node Time ms = N.
+
+### 15.2 `MDT Link Timing.vi` (Link In, Config, PC Time ms -> Link)
+
+Link starts as Link In (the Packet Sequence result).
+1. Not Initialized: Started At ms = PC Time ms, Initialized T.
+2. Gateway Age ms = PC Time ms - (Last Gateway Rx ms if Gateway Seen, else Started At ms).
+   Data Age ms = PC Time ms - (Last Data Rx ms if Data Seen, else Started At ms). Wrap-safe U32.
+3. State, first rule that holds: Gateway Age > Heartbeat ms -> Gateway Lost; Data Age > Lost ms ->
+   Node Lost; not Data Seen -> No Data; Data Age > Stale ms -> Stale; otherwise OK.
+4. State Text, Level and Message (`<a>` = Data Age ms / 1000, `<g>` = Gateway Age ms / 1000, each with
+   one decimal and a period decimal point):
+
+| State | State Text | Level | Message |
+|---|---|---|---|
+| No Data | `NO DATA` | Info | `No data received from the motor node yet` |
+| OK | `OK` | Normal | (empty) |
+| Stale | `STALE` | Warning | `Data stale: last valid frame <a> s ago` |
+| Node Lost | `NODE LOST` | Alarm | `Motor node lost: no valid frame for <a> s` |
+| Gateway Lost | `GATEWAY LOST` | Alarm | `Gateway lost: no serial traffic for <g> s` |
+
+### 15.3 `MDT Check Link.vi` (Packet, Config, PC Time ms, Last Known Running, Previous Link -> Link, Accept Sample, Data Fresh, Conditions)
+
+1. Packet Sequence, then Link Timing on its result.
+2. Data Fresh = (State = OK). Stale readings are never fresh.
+3. Conditions, Source `Link`, in this order:
+   - State No Data: `COMM.NO_DATA`, Info, Latch F, Message = Link Message.
+   - State Stale: `COMM.STALE`, Warning, Latch F, Message = Link Message.
+   - State Node Lost / Gateway Lost: `COMM.NODE_LOST` / `COMM.GATEWAY_LOST`, Alarm, Latch T,
+     Message = Link Message. If Last Known Running: Critical, and the Message gets
+     ` while the motor was running (state unknown)` appended.
+   - Gap Frames > 0: `COMM.SEQ_GAP`, Info, Latch T, `<n> frame(s) missed before Seq <S>`.
+   - Last Verdict Invalid: `COMM.INVALID`, Warning, Latch T,
+     `Invalid packet rejected (<Invalid Packets> since start)`.
+   - Restart Detected: `COMM.RESTART`, Info, Latch T, `Motor node restarted (Seq <S> after <P>)`,
+     P = Previous Link.Last Seq.
+
+### 15.4 `MDT Monitor Cycle.vi` (Packet, Config, PC Time ms, Acknowledge, Previous Monitor -> Monitor, Alarms, Overall Level)
+
+Called on every loop tick, whether or not a packet arrived (Kind None).
+1. Last Known Running = Previous Monitor.Status.Overload.Previous Main Closed (main contactor in the
+   last processed frame; FALSE before any frame).
+2. Check Link (Packet, Config, PC Time ms, Last Known Running, Previous Monitor.Link).
+3. Motor processing, exactly one of:
+   - Accept Sample: Process Sample (Packet.Sample, Config, Data Fresh T, Acknowledge,
+     Previous Status, Previous Motor Alarms).
+   - not Data Fresh: Process Sample (Packet.Sample, Config, Data Fresh F, Acknowledge, Previous
+     Status, Previous Motor Alarms). The Sample is ignored; starter, run and overload states show
+     UNKNOWN, the last readings are kept with Data Fresh F, and the motor alarms are held (11.5).
+   - otherwise (link OK, no new frame): Status = Previous Status; Motor Alarms = Update Alarms
+     (Previous Motor Alarms, no conditions, Previous Status.Updated At ms, Acknowledge, Hold Active T);
+     Status.Overall Level = its Worst Level. So Acknowledge works between frames.
+
+   Duplicate and invalid packets never reach Process Sample, so they cannot change the motor state.
+4. Link Alarms = Update Alarms (Previous Link Alarms, the Check Link conditions, PC Time ms,
+   Acknowledge, Hold Active F). Their Raised At ms is PC time; motor alarms keep node time.
+5. Alarms = Link Alarms followed by Motor Alarms. Overall Level = the higher of Status.Overall Level
+   and the link Worst Level, chosen by comparison (no Max & Min on the Level enum).
+6. Monitor = {Link, Status, Motor Alarms, Link Alarms}.
+
+Recovery: the first accepted frame after a loss goes through Process Sample with Data Fresh T, so
+live monitoring resumes from that frame. Latched link alarms stay (Active F) until acknowledged.
+
+Pane 4834: Packet 0, Config 1, PC Time ms 2, Acknowledge 3, Previous Monitor 4, error in 5;
+Monitor 14, Alarms 15, Overall Level 16, error out 19. Packet Sequence: Packet 0, PC Time ms 1,
+Previous Link 2, error in 5; Link 14, Accept Sample 15, error out 19. Link Timing: Link In 0, Config 1,
+PC Time ms 2, error in 5; Link 14, error out 19. Check Link: Packet 0, Config 1, PC Time ms 2,
+Last Known Running 3, Previous Link 4, error in 5; Link 14, Accept Sample 15, Data Fresh 16,
+Conditions 17, error out 19. error in passes to error out unchanged in all four.
+
+## 16. Milestone 3 tests (framework-free, `LabVIEW\Tests\Link`, rules of 8.4)
+
+Default Config unless stated. Times are PC Time ms (`@t`). `D<s> M/S/D` = valid Data packet with
+Seq s and those contactor states, Node Time ms = t unless stated, Line to Line 400 x3, 40 C;
+`H` = valid Heartbeat; `X` = packet with Valid F; `-` = no packet (Kind None). "Link fields" means a
+constructed Previous Link.
+
+**`Test MDT Link Timing.vi`**
+LT1 first call @1000, nothing seen -> Initialized, Started At 1000, No Data, `NO DATA`, Info, ages 0.
+LT2 Started 0, nothing seen: @15000 -> No Data; @15001 -> Gateway Lost, Gateway Age 15001,
+    Message `Gateway lost: no serial traffic for 15.0 s`.
+LT3 Started 0, gateway seen @10000, no data: @20000 -> No Data; @20001 -> Node Lost.
+LT4 data and gateway @0: @6000 -> OK, empty Message; @6001 -> Stale, Warning,
+    `Data stale: last valid frame 6.0 s ago`.
+LT5 data @0, gateway = now: @20000 -> Stale; @20001 -> Node Lost, Alarm,
+    `Motor node lost: no valid frame for 20.0 s`.
+LT6 data and gateway @0: @15001 -> Gateway Lost (before Node Lost and over Stale); @25000 -> Gateway Lost.
+LT7 wrap: data and gateway at 4294967000, @1000 -> Data Age 1296, OK.
+LT8 Frame Period 1 s, Stale Factor 2, Lost Factor 5, Heartbeat Timeout 4 s: data @0, gateway = now:
+    @2000 OK, @2001 Stale, @5001 Node Lost; data and gateway @0: @4001 Gateway Lost.
+LT9 error pass-through.
+
+**`Test MDT Packet Sequence.vi`**
+PQ1 Kind None with Previous Gap Frames 3, Restart Detected T -> Gap Frames 0, Restart Detected F,
+    Verdict None, Accept F, everything else unchanged.
+PQ2 H @500, nothing seen -> Gateway Seen, Last Gateway Rx 500, Heartbeats 1, Verdict Heartbeat,
+    Accept F, Data Seen F.
+PQ3 first D7 Node 1000 @2000 -> Accept, Accepted, Frames Accepted 1, Data Seen, Last Data Rx 2000,
+    Last Seq 7, Last Node Time 1000, Gap 0, Last Gateway Rx 2000.
+PQ4 Last Seq 7 -> D8 -> Accept, Gap 0.
+PQ5 Last Seq 7, Last Data Rx 2000 -> D7 (different contactor states) @2100 -> Duplicate, Accept F,
+    Duplicates 1, Last Data Rx 2000, Last Gateway Rx 2100.
+PQ6 Last Seq 7 -> D10 -> Accept, Gap Frames 2, Missed Frames 2.
+PQ7 Last Seq 100, Last Node Time 500000 -> D1 Node 300 -> Accept, Restart Detected, Restarts 1,
+    Gap 0, Last Seq 1, Last Node Time 300.
+PQ8 Last Seq 100, Last Node Time 500000 -> D50 Node 600000 -> Invalid, Accept F, Invalid Packets 1,
+    Last Seq 100.
+PQ9 X (Kind Data, Seq 8) after Last Seq 7 @3000 -> Invalid, Accept F, Invalid Packets 1, Last Seq 7,
+    Last Gateway Rx 3000.
+PQ10 X (Kind Heartbeat) -> Invalid, Heartbeats unchanged.
+PQ11 error pass-through.
+
+**`Test MDT Check Link.vi`** (Last Known Running F unless stated; each case chains its calls)
+CL1 first call `-` @0 -> No Data, Data Fresh F, Accept F, [COMM.NO_DATA Info Latch F].
+CL2 D1 @0 -> OK, Accept T, Data Fresh T, no conditions.
+CL3 D1 @0, H @6001 -> Stale, Data Fresh F, [COMM.STALE Warning Latch F].
+CL4 D1 @0, H @10000, H @20001 -> Node Lost, [COMM.NODE_LOST Alarm Latch T], Message begins
+    `Motor node lost`.
+CL5 as CL4 with Last Known Running T -> Critical, Message ends
+    ` while the motor was running (state unknown)`.
+CL6 D1 @0, `-` @15001 -> [COMM.GATEWAY_LOST Alarm Latch T]; with Last Known Running T -> Critical.
+CL7 D1 @0, D4 @2000 -> OK, Accept, [COMM.SEQ_GAP Info Latch T `2 frame(s) missed before Seq 4`].
+CL8 D1 @0, X @1000 -> OK, Accept F, Data Fresh T,
+    [COMM.INVALID Warning Latch T `Invalid packet rejected (1 since start)`].
+CL9 D100 Node 500000 @0, D1 Node 300 @2000 -> [COMM.RESTART Info Latch T
+    `Motor node restarted (Seq 1 after 100)`].
+CL10 D1 @0, D1 @500 -> Accept F, Duplicates 1, Data Fresh T, no conditions.
+CL11 D1 @0, X @7000 -> [COMM.STALE, COMM.INVALID] in that order.
+CL12 error pass-through.
+
+**`Test MDT Monitor Cycle.vi`**
+MO1 first call D1 0/0/0 @1000 -> Link OK, Status Data Fresh T, Off, Stopped, no alarms,
+    Overall Normal.
+MO2 then `-` @1500 -> Status equal to the previous Status, no alarms.
+MO3 Previous Motor Alarms [OL.TRIP Active F, Latch T], link OK, `-` + Acknowledge -> no alarms.
+MO4 D1 1/0/1 @0, `-` @6001 -> Starter Unknown, Run Status Unknown, `UNKNOWN - NO CURRENT DATA`,
+    Overload `UNKNOWN`, Data Fresh F, Voltage and Temperature equal to the previous ones,
+    Alarms [COMM.STALE], Overall Warning.
+MO5 D1 1/0/1 @0, D1 1/1/1 @500 (duplicate) -> Starter Delta, no SEQ.INTERLOCK, Duplicates 1.
+MO6 D1 1/0/1 @0, X 1/1/1 @500 -> Starter Delta, Alarms [COMM.INVALID], Overall Warning.
+MO7 D1 1/0/1 Phase to Neutral 215 x3 @0 (three VOLT warnings), H @20001 -> Alarms start with
+    COMM.NODE_LOST Critical (motor was running) followed by the three VOLT entries; Overall Critical.
+MO8 error pass-through.
+
+**`Test MDT Integration Link States.vi`** (multi-tick, through Monitor Cycle)
+L1 start-up without a gateway: `-` @0 and @15000 -> No Data, COMM.NO_DATA; `-` @15001 -> Gateway Lost,
+   COMM.GATEWAY_LOST Alarm (not running), COMM.NO_DATA gone, Starter Unknown.
+L2 normal: D1 0/0/0 @0, H @1000, D2 1/1/0 @2000, D3 1/1/0 @4000 -> OK at every tick, Data Fresh T,
+   Starter Off, Off, Star, Star; no alarms.
+L3 node loss while running and recovery: D1 1/0/1 @0, H @5000 (OK), H @6001 (Stale, Unknown,
+   Data Fresh F), H @20001 (Node Lost, COMM.NODE_LOST Critical, COMM.STALE gone), D2 1/0/1 @22000
+   (OK, Delta, Running, Data Fresh T, COMM.NODE_LOST Active F latched), `-` @23000 + Acknowledge
+   (no alarms).
+L4 heartbeat loss after node loss: D1 0/0/0 @0, H @10000, H @20000, `-` @20001 (Node Lost, Alarm),
+   `-` @35000 (still Node Lost), `-` @35001 (Gateway Lost, COMM.GATEWAY_LOST Alarm active,
+   COMM.NODE_LOST still listed, latched).
+L5 gateway loss while running and recovery: D1 1/0/1 @0, `-` @6001 (Stale), `-` @15001 (Gateway Lost,
+   COMM.GATEWAY_LOST Critical), D2 1/0/1 @16000 (OK, Delta, Running).
+L6 stale and back without loss: D1 1/0/1 @0, H @6001 (Stale), D2 1/0/1 @7000 (OK, Delta, no alarms).
+
+**`Test MDT Integration Link Integrity.vi`**
+L7 duplicate: D1 0/0/0 @0, D2 1/1/0 @2000, D2 1/1/1 @2100, D3 1/1/0 @4000 -> after the duplicate
+   Starter Star, no SEQ.INTERLOCK, Duplicates 1, no link alarm; after D3 Star, Star Since 2000.
+L8 missing Seq: D1 0/0/0 @0, D2 1/1/0 @2000, D5 1/0/1 @8000 -> Missed Frames 2,
+   COMM.SEQ_GAP `2 frame(s) missed before Seq 5`, Starter Delta, Last Star Duration 6.0.
+L9 invalid packet: D1 1/0/1 @0, X 0/1/1 @1000, D2 1/0/1 @2000 -> after X: Starter Delta, COMM.INVALID
+   Warning, Invalid Packets 1; after D2: OK, Delta, COMM.INVALID still listed (latched).
+L10 communication loss with an overload alarm active: D1 1/0/1 @0, D2 OL+1/0/1 @2000 (OL.TRIP),
+   D3 OL+0/0/0 @3000, H @9001 (Stale: Overload `UNKNOWN`, OL.TRIP still Active, COMM.STALE),
+   H @23001 (Node Lost: COMM.NODE_LOST Alarm, main was open, OL.TRIP still Active, Overall Alarm),
+   D4 0/0/0 @24000 (OK, HEALTHY, OL.TRIP and COMM.NODE_LOST both Active F, latched),
+   `-` @25000 + Acknowledge (no alarms, Overall Normal).
+L11 node restart: D100 1/0/1 Node 500000 @0, D1 0/0/0 Node 300 @2000 -> Restarts 1, COMM.RESTART Info,
+   Starter Off, no SEQ.* condition.
+
+Limitations: a delayed old frame carrying an older node time is taken as a restart (13, item 5); the
+Raised At ms of link alarms is PC time while motor alarms use node time; duplicates are counted but
+never alarmed; `Packet.Valid` is only as good as the Milestone 4 parser.

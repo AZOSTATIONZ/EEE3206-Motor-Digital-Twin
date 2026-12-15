@@ -1,9 +1,15 @@
 {
-  "application": "EEE3206 Motor Digital Twin - Milestones 1 and 2",
+  "application": "EEE3206 Motor Digital Twin - Milestones 1 to 3",
   "root": "..",
   "project": "MotorTwin.lvproj",
   "panePattern": 4834,
   "types": {
+    "LinkState": "uint16{No Data,OK,Stale,Node Lost,Gateway Lost}",
+    "PacketKind": "uint16{None,Data,Heartbeat}",
+    "PacketVerdict": "uint16{None,Accepted,Heartbeat,Duplicate,Invalid}",
+    "Packet": "cluster{uint16{None,Data,Heartbeat}.Kind,bool.Valid,cluster{uint32.Seq,uint32.Node Time ms,timestamp.Received At,double.Va,double.Vb,double.Vc,double.Vab,double.Vbc,double.Vca,double.Temperature C,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped}.Sample}",
+    "LinkResult": "cluster{uint16{No Data,OK,Stale,Node Lost,Gateway Lost}.State,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,bool.Initialized,uint32.Started At ms,bool.Gateway Seen,uint32.Last Gateway Rx ms,uint32.Gateway Age ms,bool.Data Seen,uint32.Last Data Rx ms,uint32.Data Age ms,uint32.Last Seq,uint32.Last Node Time ms,uint16{None,Accepted,Heartbeat,Duplicate,Invalid}.Last Verdict,uint32.Gap Frames,bool.Restart Detected,uint32.Frames Accepted,uint32.Heartbeats,uint32.Duplicates,uint32.Invalid Packets,uint32.Missed Frames,uint32.Restarts}",
+    "Monitor": "cluster{cluster{uint16{No Data,OK,Stale,Node Lost,Gateway Lost}.State,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,bool.Initialized,uint32.Started At ms,bool.Gateway Seen,uint32.Last Gateway Rx ms,uint32.Gateway Age ms,bool.Data Seen,uint32.Last Data Rx ms,uint32.Data Age ms,uint32.Last Seq,uint32.Last Node Time ms,uint16{None,Accepted,Heartbeat,Duplicate,Invalid}.Last Verdict,uint32.Gap Frames,bool.Restart Detected,uint32.Frames Accepted,uint32.Heartbeats,uint32.Duplicates,uint32.Invalid Packets,uint32.Missed Frames,uint32.Restarts}.Link,cluster{uint32.Updated At ms,bool.Data Fresh,cluster{uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Starter State,uint16{Unknown,Stopped,Running}.Run Status,string.Status Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint8.Combination,uint32.Combination Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Last Stable State,uint32.Star Since ms,double.Last Star Duration s,uint32.Last Seq,bool.Initialized}.Starter,cluster{bool.Tripped,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Trip Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Trip Starter State,double.Trip Temperature C,bool.Previous Main Closed,bool.Initialized}.Overload,cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}.Voltage,cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}.Temperature,uint16{Normal,Info,Warning,Alarm,Critical}.Overall Level}.Status,array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint32.Raised At ms,bool.Active,bool.Latch,bool.Acknowledged}}.Motor Alarms,array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint32.Raised At ms,bool.Active,bool.Latch,bool.Acknowledged}}.Link Alarms}",
     "Err": "cluster{bool.status,int32.code,string.source}",
     "Level": "uint16{Normal,Info,Warning,Alarm,Critical}",
     "StarterState": "uint16{Unknown,Off,Star,Transition,Delta,Invalid}",
@@ -447,6 +453,144 @@
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
       "calls": ["Test MDT Default Config.vi", "Test MDT Decode Starter.vi", "Test MDT Classify Band.vi", "Test MDT Hysteresis Debounce.vi", "Test MDT Process Voltage Channel.vi", "Test MDT Process Voltage.vi", "Test MDT Process Temperature.vi", "Test MDT Track Starter Sequence.vi", "Test MDT Process Overload.vi", "Test MDT Update Alarms.vi", "Test MDT Measurement Conditions.vi", "Test MDT Process Sample.vi", "Test MDT Integration Operation.vi", "Test MDT Integration Faults.vi", "MDT Test Summary.vi"]
+    },
+    {
+      "path": "SubVIs\\Link\\MDT Link Timing.vi",
+      "builder": "m3-timing",
+      "purpose": "Computes the link state (No Data, OK, Stale, Node Lost, Gateway Lost), ages, text, level and message from the reception times and the Config timing fields per Documentation\\LabVIEW-Design.md 15.2. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Link In", "type": "@LinkResult", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Link", "type": "@LinkResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Link\\MDT Packet Sequence.vi",
+      "builder": "m3-sequence",
+      "purpose": "Classifies one packet per Documentation\\LabVIEW-Design.md 15.1 (heartbeat, invalid, duplicate, sequence gap, node restart, accepted) and updates the reception memory and counters. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Packet", "type": "@Packet", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 1, "connection": "required"},
+        {"name": "Previous Link", "type": "@LinkResult", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Link", "type": "@LinkResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "Accept Sample", "type": "bool", "conIdx": 15, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Link\\MDT Check Link.vi",
+      "builder": "m3-checklink",
+      "purpose": "One link check per loop tick per Documentation\\LabVIEW-Design.md 15.3: Packet Sequence then Link Timing, Data Fresh = (State = OK), and the COMM.* alarm conditions. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Packet", "type": "@Packet", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Last Known Running", "type": "bool", "conIdx": 3, "connection": "recommended"},
+        {"name": "Previous Link", "type": "@LinkResult", "conIdx": 4, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Link", "type": "@LinkResult", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Link Result.ctl"},
+        {"name": "Accept Sample", "type": "bool", "conIdx": 15, "connection": "recommended"},
+        {"name": "Data Fresh", "type": "bool", "conIdx": 16, "connection": "recommended"},
+        {"name": "Conditions", "type": "@Conditions", "conIdx": 17, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Packet Sequence.vi", "MDT Link Timing.vi"]
+    },
+    {
+      "path": "SubVIs\\Link\\MDT Monitor Cycle.vi",
+      "builder": "m3-monitor",
+      "purpose": "One monitoring cycle per loop tick per Documentation\\LabVIEW-Design.md 15.4: Check Link, then Process Sample (fresh, held as UNKNOWN, or untouched), link alarms through Update Alarms, combined alarm list and overall level. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Packet", "type": "@Packet", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Acknowledge", "type": "bool", "conIdx": 3, "connection": "recommended"},
+        {"name": "Previous Monitor", "type": "@Monitor", "conIdx": 4, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Monitor.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Monitor", "type": "@Monitor", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Monitor.ctl"},
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 15, "connection": "recommended"},
+        {"name": "Overall Level", "type": "@Level", "conIdx": 16, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Check Link.vi", "MDT Process Sample.vi", "MDT Update Alarms.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Link Timing.vi",
+      "builder": "m3-timing",
+      "purpose": "Framework-free test of MDT Link Timing.vi: cases LT1-LT9 of Documentation\\LabVIEW-Design.md 16.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Link Timing.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Packet Sequence.vi",
+      "builder": "m3-sequence",
+      "purpose": "Framework-free test of MDT Packet Sequence.vi: cases PQ1-PQ11 of Documentation\\LabVIEW-Design.md 16.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Packet Sequence.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Check Link.vi",
+      "builder": "m3-checklink",
+      "purpose": "Framework-free test of MDT Check Link.vi: cases CL1-CL12 of Documentation\\LabVIEW-Design.md 16.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Check Link.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Monitor Cycle.vi",
+      "builder": "m3-monitor",
+      "purpose": "Framework-free test of MDT Monitor Cycle.vi: cases MO1-MO8 of Documentation\\LabVIEW-Design.md 16.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Monitor Cycle.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Integration Link States.vi",
+      "builder": "m3-integration",
+      "purpose": "Multi-tick link-state scenarios L1-L6 through MDT Monitor Cycle.vi (Documentation\\LabVIEW-Design.md 16), one Results element per scenario.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Monitor Cycle.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Link\\Test MDT Integration Link Integrity.vi",
+      "builder": "m3-integration",
+      "purpose": "Multi-tick data-integrity scenarios L7-L11 through MDT Monitor Cycle.vi (Documentation\\LabVIEW-Design.md 16), one Results element per scenario.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Monitor Cycle.vi", "MDT Default Config.vi"]
     }
   ]
 }
