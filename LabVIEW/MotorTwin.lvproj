@@ -2,7 +2,7 @@
 <Project Type="Project" LVVersion="26008000">
 	<Property Name="NI.LV.All.SaveVersion" Type="Str">26.0</Property>
 	<Property Name="NI.LV.All.SourceOnly" Type="Bool">true</Property>
-	<Property Name="NI.Project.Description" Type="Str">EEE3206 Three-Phase Induction Motor Digital Twin - LabVIEW monitoring application. Milestone 1: data model and core processing (starter-state decoding, three-phase voltage processing, temperature processing) with Caraya unit tests.</Property>
+	<Property Name="NI.Project.Description" Type="Str">EEE3206 Three-Phase Induction Motor Digital Twin - LabVIEW monitoring application. Milestone 1: data model and core processing (starter-state decoding, three-phase voltage processing, temperature processing) with a framework-free test suite (Tests\Run All MDT Tests.vi).</Property>
 	<Item Name="My Computer" Type="My Computer">
 		<Property Name="server.app.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="server.control.propertiesEnabled" Type="Bool">true</Property>
