@@ -30,6 +30,7 @@
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
+			<Item Name="Test MDT Packet Sequence.vi" Type="VI" URL="../Tests/Link/Test MDT Packet Sequence.vi"/>
 			<Item Name="Test MDT Link Timing.vi" Type="VI" URL="../Tests/Link/Test MDT Link Timing.vi"/>
 			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
@@ -72,6 +73,7 @@
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
 		</Item>
 		<Item Name="Link" Type="Folder">
+			<Item Name="MDT Packet Sequence.vi" Type="VI" URL="../SubVIs/Link/MDT Packet Sequence.vi"/>
 			<Item Name="MDT Link Timing.vi" Type="VI" URL="../SubVIs/Link/MDT Link Timing.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>

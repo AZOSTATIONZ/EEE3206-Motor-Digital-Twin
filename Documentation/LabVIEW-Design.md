@@ -655,7 +655,8 @@ repeated LoRa frame is harmless once rejected).
 Link starts as Previous Link with Last Verdict None, Gap Frames 0, Restart Detected F; Accept Sample F.
 1. Kind None: nothing else changes.
 2. Any other Kind, valid or not: Gateway Seen T, Last Gateway Rx ms = PC Time ms.
-3. Valid F (any Kind): Invalid Packets + 1, Last Verdict Invalid. Nothing else.
+3. Valid F (Data or Heartbeat): Invalid Packets + 1, Last Verdict Invalid. Nothing else. (Kind None
+   is "no packet this tick" whatever Valid says, so idle ticks never count as invalid packets.)
 4. Heartbeat, Valid T: Heartbeats + 1, Last Verdict Heartbeat.
 5. Data, Valid T, with S = Sample.Seq and N = Sample.Node Time ms:
    - not Data Seen: accept.
