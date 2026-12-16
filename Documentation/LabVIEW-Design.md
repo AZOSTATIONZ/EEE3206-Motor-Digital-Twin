@@ -892,6 +892,8 @@ Starter, in this order:
 5. Run Latch, Main closed, Star and Delta open and t - Gap Since ms >= Changeover Gap ms: Delta T.
 
 Contactor Changed = Main, Star, Delta or Overload Tripped differs from Previous Motor.
+Start and Stop in the same call would run steps 2 and 3 literally (the motor starts), so the
+dashboard gives Stop priority: it never sends Start in a tick in which Stop is pressed.
 
 Phase voltages (V = Config.Rated Phase Voltage V): Normal (V, V, V); Undervoltage (0.87V, 0.87V,
 0.87V); Unbalance (V, V, 0.92V); Phase Loss (V, V, 0); Custom (Custom Va V, Custom Vb V, Custom Vc V).
