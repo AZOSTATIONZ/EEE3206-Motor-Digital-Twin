@@ -1,6 +1,7 @@
-# EEE3206 Motor Digital Twin: LabVIEW design (Milestone 1)
+# EEE3206 Motor Digital Twin: LabVIEW design
 
-Status: approved architecture, Milestone 1 in progress. LabVIEW 2026 Q3 (26.3), 64-bit.
+Status: Milestones 1 and 2 closed; Milestone 3 partly built (sections 13-16); Milestone 4 (main
+dashboard, sections 17-23) in progress. LabVIEW 2026 Q3 (26.3), 64-bit.
 
 ## 1. Scope of version 1
 
@@ -843,4 +844,220 @@ L11 node restart: D100 1/0/1 Node 500000 @0, D1 0/0/0 Node 300 @2000 -> Restarts
 
 Limitations: a delayed old frame carrying an older node time is taken as a restart (13, item 5); the
 Raised At ms of link alarms is PC time while motor alarms use node time; duplicates are counted but
-never alarmed; `Packet.Valid` is only as good as the Milestone 4 parser.
+never alarmed; `Packet.Valid` is only as good as the future frame parser.
+
+Milestone 3 status: Link Timing and Packet Sequence completed; Check Link and Monitor Cycle are built
+as the first two components of Milestone 4; the multi-tick scenarios L1-L11 are deferred.
+
+# Milestone 4: LabVIEW main dashboard
+
+Scope: `MDT Check Link.vi` and `MDT Monitor Cycle.vi` (sections 15.3, 15.4), a packet simulator,
+alarm history, trends, a JSON data interface, and `Main\Main Dashboard.vi`, the operator-facing
+application. Not in scope: the web application and its backend, the mobile app, the serial (VISA)
+port, the frame text format and parser, physical hardware.
+
+## 17. Simulation model
+
+The simulator replaces only the data source: it produces `MDT Packet` values exactly as the gateway
+link will, and everything after the Packet is the real processing chain (Check Link, Process Sample,
+Update Alarms). It is deterministic: the same controls and times give the same packets.
+
+### 17.1 Typedefs (`LabVIEW\SubVIs\Typedefs`)
+
+| Typedef | Kind | Contents |
+|---|---|---|
+| MDT Sim Supply.ctl | enum | Normal, Undervoltage, Unbalance, Phase Loss, Custom |
+| MDT Sim Controls.ctl | cluster | Start, Stop (one-tick requests); Supply (Sim Supply); Custom Va V, Custom Vb V, Custom Vc V; Temperature Target C; Overload Trip; Temperature Sensor Fault; Node Silent; Gateway Silent; Inject Duplicate, Inject Invalid, Skip Frames (one-tick requests); Star Time s; Changeover Gap ms; Ambient C; Temperature Rate C per s; Ripple V; Heartbeat Period s |
+| MDT Sim Motor State.ctl | cluster | Initialized, Run Latch, Main Closed, Star Closed, Delta Closed, Overload Tripped, Star Since ms, Gap Since ms, Last Tick ms, Temperature C, Noise Seed (U32) |
+| MDT Sim Link State.ctl | cluster | Initialized, Seq, Last Frame ms, Last Heartbeat ms, Invalid Pending, Skip Pending, Last Data Packet (MDT Packet), Frames Sent, Frames Dropped |
+| MDT Sim State.ctl | cluster | Motor (Sim Motor State), Link (Sim Link State) |
+
+Dashboard defaults for the settings: Star Time s 8, Changeover Gap ms 80, Ambient C 25, Temperature
+Rate C per s 0.5, Ripple V 0.5, Heartbeat Period s 5, Temperature Target C 60. The measurement frame
+period is `Config.Frame Period s` (the same value the link monitor uses; 1-5 s for the LoRa target),
+so the stale and lost limits always scale with the simulated frame period.
+
+### 17.2 `MDT Sim Motor.vi` (Sim Controls, Config, PC Time ms, Previous Motor -> Sample, Contactor Changed, Motor)
+
+t = PC Time ms; the simulated node clock equals t. First call (not Initialized): Temperature C =
+Ambient C, Last Tick ms = t, contactors open, Initialized T. dt = (t - Last Tick ms) / 1000 s
+(wrap-safe); Last Tick ms = t.
+
+Starter, in this order:
+1. Overload Trip T: Overload Tripped T, Run Latch F, all contactors open (the relay's 95-96 contact
+   opens the coil circuit). Overload Trip F: Overload Tripped F (relay reset; the motor stays stopped).
+2. Stop T: Run Latch F, all contactors open.
+3. Start T, Run Latch F and not Overload Tripped: Run Latch T, Main T, Star T, Delta F, Star Since ms = t.
+4. Run Latch, Star closed and t - Star Since ms >= Star Time s x 1000: Star F (main only), Gap Since ms = t.
+5. Run Latch, Main closed, Star and Delta open and t - Gap Since ms >= Changeover Gap ms: Delta T.
+
+Contactor Changed = Main, Star, Delta or Overload Tripped differs from Previous Motor.
+
+Phase voltages (V = Config.Rated Phase Voltage V): Normal (V, V, V); Undervoltage (0.87V, 0.87V,
+0.87V); Unbalance (V, V, 0.92V); Phase Loss (V, V, 0); Custom (Custom Va V, Custom Vb V, Custom Vc V).
+Ripple: each non-zero phase value gets Ripple V x (2u - 1), with u = seed / 2^32 from the generator
+seed = seed x 1664525 + 1013904223 (U32 wrap), three draws per call in the order Va, Vb, Vc.
+Line voltages from phasors 120 degrees apart: Vab = sqrt(Va^2 + Va Vb + Vb^2), Vbc and Vca likewise.
+Phase Loss (phase C conductor open): Vbc = Vca = Vab / 2, because the open terminal floats to the
+midpoint of the other two. This is a simplified fault signature for demonstration.
+
+Temperature: target = Temperature Target C while Main is closed, else Ambient C; Temperature C moves
+towards the target by at most Temperature Rate C per s x dt. This is a demonstration ramp, not the
+postponed thermal model. Sample Temperature C = -127 when Temperature Sensor Fault, else Temperature C.
+
+Sample: Seq 0 (set by Sim Link), Node Time ms = t, Received At default, the six voltages, Temperature
+C, Main/Star/Delta Closed, Overload Tripped.
+
+### 17.3 `MDT Sim Link.vi` (Sample, Contactor Changed, Sim Controls, Config, PC Time ms, Previous Link Sim -> Packet, Link Sim)
+
+First call: Last Frame ms = t - Frame Period ms (a frame goes out at once), Last Heartbeat ms = t,
+Initialized T. Inject Invalid sets Invalid Pending; Skip Frames sets Skip Pending.
+Frame Due = Contactor Changed, or t - Last Frame ms >= Config.Frame Period s x 1000 (an event frame on
+every contactor or overload change, as ESP32 #1 will send; section 3, item 3).
+Packet, first rule that applies:
+1. Gateway Silent: Kind None. A due frame is still counted as sent by the node and lost (Seq + 1,
+   Last Frame ms = t, Frames Dropped + 1). No heartbeats.
+2. Inject Duplicate and Last Data Packet.Sample.Seq > 0: Packet = Last Data Packet (same Seq, same
+   content).
+3. Frame Due: Seq = Seq + 1 (+ 3 more if Skip Pending; Skip Pending F); Last Frame ms = t; Packet =
+   {Data, Valid = not Invalid Pending, Sample with that Seq}; Invalid Pending F. If Node Silent: Kind
+   None instead and Frames Dropped + 1; else Frames Sent + 1 and, when valid, Last Data Packet = Packet.
+4. t - Last Heartbeat ms >= Heartbeat Period s x 1000: Packet = {Heartbeat, Valid T}; Last Heartbeat
+   ms = t.
+5. Otherwise Kind None.
+
+Pane 4835 (Sample 0, Contactor Changed 1, Sim Controls 2, Config 3, PC Time ms 4, Previous Link Sim 5,
+error in 7; Packet 20, Link Sim 21, error out 27).
+
+### 17.4 `MDT Simulate Sample.vi` (Sim Controls, Config, PC Time ms, Previous Sim -> Packet, Sim)
+
+Sim Motor, then Sim Link with its Sample and Contactor Changed. Pane 4834 (Sim Controls 0, Config 1,
+PC Time ms 2, Previous Sim 3, error in 5; Packet 14, Sim 15, error out 19).
+
+## 18. Alarm history (`MDT Alarm History.vi`)
+
+Typedefs: `MDT Alarm Event Kind.ctl` (enum Raised, Escalated, Cleared, Acknowledged, Removed) and
+`MDT Alarm Event.ctl` (Time (timestamp), Event, Code, Source, Level, Message).
+
+Inputs Previous Alarms 0, Alarms 1, Time 2, History Limit 3 (I32), Previous History 4, error in 5;
+outputs History 14, error out 19. For each entry of Alarms, in order, with P = the entry of Previous
+Alarms with the same Code: no P -> Raised; otherwise, in this order, Level > P.Level -> Escalated,
+P.Active and not Active -> Cleared, not P.Active and Active -> Raised, Acknowledged and not
+P.Acknowledged -> Acknowledged. Then each entry of Previous Alarms whose Code is not in Alarms ->
+Removed. Each event takes Time and the entry's Code, Source, Level and Message (Removed: the
+previous entry's). New events go to the FRONT of History (newest first) in the order found; History
+is then cut to History Limit entries (History Limit <= 0 means 200).
+
+## 19. Dashboard cycle (`MDT Dashboard Cycle.vi`)
+
+One call per dashboard loop tick. Typedef `MDT Dashboard State.ctl` = {Sim (Sim State), Monitor
+(MDT Monitor), History (array of MDT Alarm Event)}. Pane 4835: Sim Controls 0, Config 1, PC Time ms 2,
+Time 3 (timestamp), Acknowledge 4, Previous Dashboard 5, error in 7; Dashboard 20, Packet 21,
+Alarms 22, Overall Level 23, Trend 24, error out 27.
+1. Simulate Sample (Sim Controls, Config, PC Time ms, Previous Dashboard.Sim) -> Packet.
+2. Monitor Cycle (Packet, Config, PC Time ms, Acknowledge, Previous Dashboard.Monitor) -> Monitor,
+   Alarms, Overall Level.
+3. Alarm History (previous Link Alarms followed by previous Motor Alarms, Alarms, Time, 200,
+   Previous Dashboard.History).
+4. Trend = [Va, Vb, Vc, Vab, Vbc, Vca, Temperature C] from Monitor.Status: each channel's Volts when
+   Data Fresh and the channel is Measured, else NaN; Temperature C when Data Fresh and no Sensor
+   Fault, else NaN. Stale data therefore leaves a gap in the trend instead of a flat line.
+
+## 20. Data interface for the web application (`MDT Snapshot JSON.vi`)
+
+Inputs Monitor 0, Alarms 1, Overall Level 2, Time 3, error in 5; outputs JSON 14, error out 19. The
+snapshot, schema `mdt.snapshot.v1`, is one JSON object; enums are written as their item text, times
+as ISO 8601 UTC, numbers in SI units with a period decimal point, NaN as `null`:
+
+```
+{ "schema": "mdt.snapshot.v1", "time": "2026-12-16T10:15:30.123Z",
+  "overall_level": "Normal",
+  "motor":    { "data_fresh": true, "status_text": "RUNNING - DELTA", "starter_state": "Delta",
+                "run_status": "Running", "starter_level": "Normal", "starter_message": "",
+                "last_star_duration_s": 8.1 },
+  "overload": { "tripped": false, "state_text": "HEALTHY", "level": "Normal",
+                "trip_starter_state": "Unknown", "trip_temperature_c": 0.0 },
+  "voltage":  { "arrangement": "Line to Line",
+                "channels": [ { "name": "Va", "basis": "phase-to-neutral", "volts": null,
+                                "measured": false, "sensor_fault": false, "phase_loss": false,
+                                "level": "Normal" }, ... six entries Va, Vb, Vc, Vab, Vbc, Vca ... ],
+                "phase_average_v": 230.9, "phase_average_estimated": true,
+                "line_average_v": 400.0, "line_average_estimated": false,
+                "unbalance_pct": 0.2, "unbalance_basis": "NEMA line-voltage unbalance",
+                "unbalance_level": "Normal", "level": "Normal" },
+  "temperature": { "c": 64.2, "sensor_fault": false, "level": "Normal", "message": "" },
+  "link":     { "state": "OK", "state_text": "OK", "level": "Normal", "message": "",
+                "data_age_ms": 1200, "gateway_age_ms": 1200, "frames_accepted": 412,
+                "heartbeats": 80, "duplicates": 0, "invalid_packets": 0, "missed_frames": 0,
+                "restarts": 0 },
+  "alarms":   [ { "code": "OL.TRIP", "source": "Overload", "level": "Alarm",
+                  "message": "...", "active": true, "latched": true, "acknowledged": false } ] }
+```
+
+`volts` and `c` are `null` whenever the value is not current (data not fresh, channel not measured,
+or sensor fault), so a client can never show a stale reading as live. The dashboard can write the
+latest snapshot to a file once per second (`Write snapshot file` with its path, off by default);
+the transport to the web backend (file, TCP or HTTP) is to be agreed when the web application is
+designed. Section 21 lists every state, level and alarm code a client must handle.
+
+## 21. Data model reference for clients
+
+- Levels (ordered): Normal, Info, Warning, Alarm, Critical.
+- Starter State: Unknown, Off, Star, Transition, Delta, Invalid. Run Status: Unknown, Stopped, Running.
+- Link State: No Data, OK, Stale, Node Lost, Gateway Lost.
+- Status texts: section 5 table, plus `UNKNOWN - NO CURRENT DATA`; overload texts HEALTHY, TRIPPED,
+  TRIPPED - MOTOR STILL ENERGISED, TRIPPED - START WHILE TRIPPED, UNKNOWN.
+- Alarm codes: SEQ.* and OL.* (section 10), VOLT.Va ... VOLT.Vca, VOLT.UNB, TEMP.SENSOR, TEMP.HIGH
+  (11.4), COMM.* (section 14). An alarm entry is removed when it is inactive and either unlatched or
+  acknowledged (11.3).
+- Every rating and threshold is a placeholder (section 2) until replaced with verified motor data.
+
+## 22. `Main\Main Dashboard.vi`
+
+The operator application: a 1600 x 900 front panel in the grey ISA-101 style (grey background, colour
+only for Warning amber, Alarm red, Critical flashing red, and every state also in text), listed at the
+top level of `MotorTwin.lvproj`.
+
+Panel: a header (title, SIMULATION badge with "placeholder ratings", large motor status text coloured
+by the overall level, active / unacknowledged alarm counts); MOTOR (RUNNING / STOPPED, OFF - STAR -
+DELTA lamps, last star duration); OVERLOAD (state text and lamp, trip record); SUPPLY VOLTAGE (Va, Vb,
+Vc labelled phase-to-neutral and Vab, Vbc, Vca labelled line-to-line, each with a level lamp and
+"not measured" when the arrangement does not measure it, averages, unbalance % and basis);
+TEMPERATURE (thermometer, value, level lamp, warning / alarm limits); COMMUNICATION (link state lamp
+and text, data age, frames accepted, missed, duplicates, invalid, restarts); a tab control with
+Active Alarms (table and ACKNOWLEDGE), Alarm History, Trends (voltage chart with the six channels,
+temperature chart, about 5 minutes of history), Settings (Config fields, frame period 1-5 s,
+simulator settings) and Data Interface (latest JSON snapshot and the snapshot-file option); and a
+SIMULATION CONTROL column (START, STOP, supply condition selector with custom sliders, temperature
+target, overload trip, temperature sensor fault, node silent, gateway silent, inject duplicate,
+inject invalid, skip frames).
+
+Loop: a 100 ms timed while loop holding the Dashboard State in a shift register; each tick builds Sim
+Controls from the panel (button presses become one-tick requests), calls Dashboard Cycle with the
+Tick Count and the current time, updates every indicator, colours lamps by level, appends the trend
+point to the charts and, when enabled, writes the snapshot file once per second. Config starts from
+MDT Default Config.vi and is edited on the Settings tab. The EXIT button and any error end the loop;
+an error is shown on the panel.
+
+## 23. Milestone 4 tests (framework-free, rules of 8.4)
+
+- `Test MDT Check Link.vi` (CL1-CL12) and `Test MDT Monitor Cycle.vi` (MO1-MO8): section 16.
+- `Test MDT Sim Motor.vi`, `Test MDT Sim Link.vi`, `Test MDT Alarm History.vi`, `Test MDT Snapshot
+  JSON.vi`: cases derived from 17-20 (starter timing, supply conditions, phasor line voltages, the
+  phase-loss signature, temperature ramp, packet rules 1-5, history events and limit, JSON fields and
+  nulls).
+- `Test MDT Dashboard Scenarios.vi`: every demonstration condition run through Dashboard Cycle with a
+  synthetic clock in 100 ms ticks, Default Config unless stated: DS1 start and star-to-delta
+  (RUNNING - STAR, then RUNNING - DELTA after the star time, no alarms); DS2 stop (STOPPED - OFF);
+  DS3 normal operation for 60 s (link OK, no alarms, Overall Normal); DS4 overload trip (TRIPPED,
+  OL.TRIP, motor stops; reset and acknowledge clear it); DS5 high temperature (TEMP.HIGH Warning
+  then Alarm); DS6 phase loss (Line to Line: VOLT.Vbc and VOLT.Vca Critical; Phase to Neutral:
+  VOLT.Vc Critical); DS7 undervoltage (line channels Alarm); DS8 unbalance (VOLT.UNB); DS9 node loss
+  while running (STALE with UNKNOWN states, then NODE LOST Critical, heartbeats keep the gateway
+  alive); DS10 gateway loss (GATEWAY LOST Critical); DS11 recovery (OK and live states within one
+  frame period, latched COMM alarm until acknowledged, COMM.SEQ_GAP for the frames lost); DS12
+  duplicate and invalid injection (motor state unchanged, COMM.INVALID); DS13 frame period 1 s and
+  5 s (link limits scale).
+- Live tests of `Main Dashboard.vi`: run for a set time while pressing panel buttons and reading
+  indicators (start -> star -> delta, overload, node silent, acknowledge), plus screenshots and a
+  manual test checklist.
