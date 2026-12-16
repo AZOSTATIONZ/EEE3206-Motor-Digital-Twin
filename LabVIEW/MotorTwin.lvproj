@@ -13,6 +13,12 @@
 		<Property Name="server.vi.callsEnabled" Type="Bool">true</Property>
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
+		<Item Name="Link" Type="Folder">
+			<Item Name="MDT Check Link.vi" Type="VI" URL="../SubVIs/Link/MDT Check Link.vi"/>
+			<Item Name="MDT Link Timing.vi" Type="VI" URL="../SubVIs/Link/MDT Link Timing.vi"/>
+			<Item Name="MDT Monitor Cycle.vi" Type="VI" URL="../SubVIs/Link/MDT Monitor Cycle.vi"/>
+			<Item Name="MDT Packet Sequence.vi" Type="VI" URL="../SubVIs/Link/MDT Packet Sequence.vi"/>
+		</Item>
 		<Item Name="Processing" Type="Folder">
 			<Item Name="MDT Classify Band.vi" Type="VI" URL="../SubVIs/Processing/MDT Classify Band.vi"/>
 			<Item Name="MDT Decode Starter.vi" Type="VI" URL="../SubVIs/Processing/MDT Decode Starter.vi"/>
@@ -30,20 +36,20 @@
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
-			<Item Name="Test MDT Monitor Cycle.vi" Type="VI" URL="../Tests/Link/Test MDT Monitor Cycle.vi"/>
-			<Item Name="Test MDT Check Link.vi" Type="VI" URL="../Tests/Link/Test MDT Check Link.vi"/>
-			<Item Name="Test MDT Packet Sequence.vi" Type="VI" URL="../Tests/Link/Test MDT Packet Sequence.vi"/>
-			<Item Name="Test MDT Link Timing.vi" Type="VI" URL="../Tests/Link/Test MDT Link Timing.vi"/>
 			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
 			<Item Name="Run All MDT Tests.vi" Type="VI" URL="../Tests/Run All MDT Tests.vi"/>
+			<Item Name="Test MDT Check Link.vi" Type="VI" URL="../Tests/Link/Test MDT Check Link.vi"/>
 			<Item Name="Test MDT Classify Band.vi" Type="VI" URL="../Tests/Voltage/Test MDT Classify Band.vi"/>
 			<Item Name="Test MDT Decode Starter.vi" Type="VI" URL="../Tests/Core/Test MDT Decode Starter.vi"/>
 			<Item Name="Test MDT Default Config.vi" Type="VI" URL="../Tests/Core/Test MDT Default Config.vi"/>
 			<Item Name="Test MDT Hysteresis Debounce.vi" Type="VI" URL="../Tests/Voltage/Test MDT Hysteresis Debounce.vi"/>
 			<Item Name="Test MDT Integration Faults.vi" Type="VI" URL="../Tests/Integration/Test MDT Integration Faults.vi"/>
 			<Item Name="Test MDT Integration Operation.vi" Type="VI" URL="../Tests/Integration/Test MDT Integration Operation.vi"/>
+			<Item Name="Test MDT Link Timing.vi" Type="VI" URL="../Tests/Link/Test MDT Link Timing.vi"/>
 			<Item Name="Test MDT Measurement Conditions.vi" Type="VI" URL="../Tests/Alarms/Test MDT Measurement Conditions.vi"/>
+			<Item Name="Test MDT Monitor Cycle.vi" Type="VI" URL="../Tests/Link/Test MDT Monitor Cycle.vi"/>
+			<Item Name="Test MDT Packet Sequence.vi" Type="VI" URL="../Tests/Link/Test MDT Packet Sequence.vi"/>
 			<Item Name="Test MDT Process Overload.vi" Type="VI" URL="../Tests/Starter/Test MDT Process Overload.vi"/>
 			<Item Name="Test MDT Process Sample.vi" Type="VI" URL="../Tests/Integration/Test MDT Process Sample.vi"/>
 			<Item Name="Test MDT Process Temperature.vi" Type="VI" URL="../Tests/Temperature/Test MDT Process Temperature.vi"/>
@@ -53,19 +59,27 @@
 			<Item Name="Test MDT Update Alarms.vi" Type="VI" URL="../Tests/Alarms/Test MDT Update Alarms.vi"/>
 		</Item>
 		<Item Name="Typedefs" Type="Folder">
-			<Item Name="MDT Monitor.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Monitor.ctl"/>
+			<Item Name="MDT Dashboard State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Dashboard State.ctl"/>
 			<Item Name="MDT Alarm Condition.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Condition.ctl"/>
+			<Item Name="MDT Alarm Event Kind.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Event Kind.ctl"/>
+			<Item Name="MDT Alarm Event.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Event.ctl"/>
 			<Item Name="MDT Alarm.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm.ctl"/>
 			<Item Name="MDT Config.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Config.ctl"/>
 			<Item Name="MDT Level.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Level.ctl"/>
 			<Item Name="MDT Link Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Link Result.ctl"/>
 			<Item Name="MDT Link State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Link State.ctl"/>
+			<Item Name="MDT Monitor.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Monitor.ctl"/>
 			<Item Name="MDT Overload Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Overload Result.ctl"/>
 			<Item Name="MDT Packet Kind.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Packet Kind.ctl"/>
 			<Item Name="MDT Packet Verdict.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Packet Verdict.ctl"/>
 			<Item Name="MDT Packet.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Packet.ctl"/>
 			<Item Name="MDT Run Status.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Run Status.ctl"/>
 			<Item Name="MDT Sample.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sample.ctl"/>
+			<Item Name="MDT Sim Controls.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sim Controls.ctl"/>
+			<Item Name="MDT Sim Link State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sim Link State.ctl"/>
+			<Item Name="MDT Sim Motor State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sim Motor State.ctl"/>
+			<Item Name="MDT Sim State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sim State.ctl"/>
+			<Item Name="MDT Sim Supply.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Sim Supply.ctl"/>
 			<Item Name="MDT Starter Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Starter Result.ctl"/>
 			<Item Name="MDT Starter State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Starter State.ctl"/>
 			<Item Name="MDT Status.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Status.ctl"/>
@@ -73,12 +87,6 @@
 			<Item Name="MDT Voltage Arrangement.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Arrangement.ctl"/>
 			<Item Name="MDT Voltage Channel.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Channel.ctl"/>
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
-		</Item>
-		<Item Name="Link" Type="Folder">
-			<Item Name="MDT Monitor Cycle.vi" Type="VI" URL="../SubVIs/Link/MDT Monitor Cycle.vi"/>
-			<Item Name="MDT Check Link.vi" Type="VI" URL="../SubVIs/Link/MDT Check Link.vi"/>
-			<Item Name="MDT Packet Sequence.vi" Type="VI" URL="../SubVIs/Link/MDT Packet Sequence.vi"/>
-			<Item Name="MDT Link Timing.vi" Type="VI" URL="../SubVIs/Link/MDT Link Timing.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>

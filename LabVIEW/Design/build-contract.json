@@ -1,9 +1,16 @@
 {
-  "application": "EEE3206 Motor Digital Twin - Milestones 1 to 3",
+  "application": "EEE3206 Motor Digital Twin - Milestones 1 to 4",
   "root": "..",
   "project": "MotorTwin.lvproj",
   "panePattern": 4834,
   "types": {
+    "SimControls": "cluster{bool.Start,bool.Stop,uint16{Normal,Undervoltage,Unbalance,Phase Loss,Custom}.Supply,double.Custom Va V,double.Custom Vb V,double.Custom Vc V,double.Temperature Target C,bool.Overload Trip,bool.Temperature Sensor Fault,bool.Node Silent,bool.Gateway Silent,bool.Inject Duplicate,bool.Inject Invalid,bool.Skip Frames,double.Star Time s,double.Changeover Gap ms,double.Ambient C,double.Temperature Rate C per s,double.Ripple V,double.Heartbeat Period s}",
+    "SimMotorState": "cluster{bool.Initialized,bool.Run Latch,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped,uint32.Star Since ms,uint32.Gap Since ms,uint32.Last Tick ms,double.Temperature C,uint32.Noise Seed}",
+    "SimLinkState": "cluster{bool.Initialized,uint32.Seq,uint32.Last Frame ms,uint32.Last Heartbeat ms,bool.Invalid Pending,bool.Skip Pending,cluster{uint16{None,Data,Heartbeat}.Kind,bool.Valid,cluster{uint32.Seq,uint32.Node Time ms,timestamp.Received At,double.Va,double.Vb,double.Vc,double.Vab,double.Vbc,double.Vca,double.Temperature C,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped}.Sample}.Last Data Packet,uint32.Frames Sent,uint32.Frames Dropped}",
+    "SimState": "cluster{cluster{bool.Initialized,bool.Run Latch,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped,uint32.Star Since ms,uint32.Gap Since ms,uint32.Last Tick ms,double.Temperature C,uint32.Noise Seed}.Motor,cluster{bool.Initialized,uint32.Seq,uint32.Last Frame ms,uint32.Last Heartbeat ms,bool.Invalid Pending,bool.Skip Pending,cluster{uint16{None,Data,Heartbeat}.Kind,bool.Valid,cluster{uint32.Seq,uint32.Node Time ms,timestamp.Received At,double.Va,double.Vb,double.Vc,double.Vab,double.Vbc,double.Vca,double.Temperature C,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped}.Sample}.Last Data Packet,uint32.Frames Sent,uint32.Frames Dropped}.Link}",
+    "AlarmEvents": "array{cluster{timestamp.Time,uint16{Raised,Escalated,Cleared,Acknowledged,Removed}.Event,string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message}}",
+    "DashboardState": "cluster{cluster{cluster{bool.Initialized,bool.Run Latch,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped,uint32.Star Since ms,uint32.Gap Since ms,uint32.Last Tick ms,double.Temperature C,uint32.Noise Seed}.Motor,cluster{bool.Initialized,uint32.Seq,uint32.Last Frame ms,uint32.Last Heartbeat ms,bool.Invalid Pending,bool.Skip Pending,cluster{uint16{None,Data,Heartbeat}.Kind,bool.Valid,cluster{uint32.Seq,uint32.Node Time ms,timestamp.Received At,double.Va,double.Vb,double.Vc,double.Vab,double.Vbc,double.Vca,double.Temperature C,bool.Main Closed,bool.Star Closed,bool.Delta Closed,bool.Overload Tripped}.Sample}.Last Data Packet,uint32.Frames Sent,uint32.Frames Dropped}.Link}.Sim,cluster{cluster{uint16{No Data,OK,Stale,Node Lost,Gateway Lost}.State,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,bool.Initialized,uint32.Started At ms,bool.Gateway Seen,uint32.Last Gateway Rx ms,uint32.Gateway Age ms,bool.Data Seen,uint32.Last Data Rx ms,uint32.Data Age ms,uint32.Last Seq,uint32.Last Node Time ms,uint16{None,Accepted,Heartbeat,Duplicate,Invalid}.Last Verdict,uint32.Gap Frames,bool.Restart Detected,uint32.Frames Accepted,uint32.Heartbeats,uint32.Duplicates,uint32.Invalid Packets,uint32.Missed Frames,uint32.Restarts}.Link,cluster{uint32.Updated At ms,bool.Data Fresh,cluster{uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Starter State,uint16{Unknown,Stopped,Running}.Run Status,string.Status Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint8.Combination,uint32.Combination Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Last Stable State,uint32.Star Since ms,double.Last Star Duration s,uint32.Last Seq,bool.Initialized}.Starter,cluster{bool.Tripped,string.State Text,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Trip Since ms,uint16{Unknown,Off,Star,Transition,Delta,Invalid}.Trip Starter State,double.Trip Temperature C,bool.Previous Main Closed,bool.Initialized}.Overload,cluster{uint16{Phase to Neutral,Line to Line,Both}.Voltage Arrangement,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Va,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vb,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vab,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vbc,cluster{double.Volts,bool.Measured,bool.Sensor Fault,bool.Phase Loss,uint16{Normal,Info,Warning,Alarm,Critical}.Band Level,uint32.Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Level}.Vca,double.Phase Average V,bool.Phase Average Estimated,double.Line Average V,bool.Line Average Estimated,double.Unbalance Pct,string.Unbalance Basis,bool.Unbalance Suppressed,uint16{Normal,Info,Warning,Alarm,Critical}.Unbalance Level,uint32.Unbalance Debounce Count,uint16{Normal,Info,Warning,Alarm,Critical}.Voltage Level,array{string}.Messages}.Voltage,cluster{double.Temperature C,bool.Sensor Fault,uint16{Normal,Info,Warning,Alarm,Critical}.Level,uint32.Debounce Count,string.Message}.Temperature,uint16{Normal,Info,Warning,Alarm,Critical}.Overall Level}.Status,array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint32.Raised At ms,bool.Active,bool.Latch,bool.Acknowledged}}.Motor Alarms,array{cluster{string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message,uint32.Raised At ms,bool.Active,bool.Latch,bool.Acknowledged}}.Link Alarms}.Monitor,array{cluster{timestamp.Time,uint16{Raised,Escalated,Cleared,Acknowledged,Removed}.Event,string.Code,string.Source,uint16{Normal,Info,Warning,Alarm,Critical}.Level,string.Message}}.History}",
+    "Trend": "array{double}",
     "LinkState": "uint16{No Data,OK,Stale,Node Lost,Gateway Lost}",
     "PacketKind": "uint16{None,Data,Heartbeat}",
     "PacketVerdict": "uint16{None,Accepted,Heartbeat,Duplicate,Invalid}",
@@ -591,6 +598,174 @@
         {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
       ],
       "calls": ["MDT Monitor Cycle.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "SubVIs\\Simulation\\MDT Sim Motor.vi",
+      "builder": "m4-simmotor",
+      "purpose": "Simulated motor site per Documentation\\LabVIEW-Design.md 17.2: star-delta starter sequencing, overload trip, supply conditions, phasor line voltages, temperature ramp; outputs one Sample per call. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sim Controls", "type": "@SimControls", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sim Controls.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Previous Motor", "type": "@SimMotorState", "conIdx": 3, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim Motor State.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Contactor Changed", "type": "bool", "conIdx": 15, "connection": "recommended"},
+        {"name": "Motor", "type": "@SimMotorState", "conIdx": 16, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim Motor State.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Simulation\\MDT Sim Link.vi",
+      "builder": "m4-simlink",
+      "panePattern": 4835,
+      "purpose": "Simulated LoRa/gateway link per Documentation\\LabVIEW-Design.md 17.3: periodic and event data frames at Config.Frame Period s, gateway heartbeats, node/gateway silence, duplicate, invalid and skipped-frame injection. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sample", "type": "@Sample", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sample.ctl"},
+        {"name": "Contactor Changed", "type": "bool", "conIdx": 1, "connection": "recommended"},
+        {"name": "Sim Controls", "type": "@SimControls", "conIdx": 2, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sim Controls.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 3, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 4, "connection": "required"},
+        {"name": "Previous Link Sim", "type": "@SimLinkState", "conIdx": 5, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim Link State.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 7, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Packet", "type": "@Packet", "conIdx": 20, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "Link Sim", "type": "@SimLinkState", "conIdx": 21, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim Link State.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 27, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Simulation\\MDT Simulate Sample.vi",
+      "builder": "m4-simlink",
+      "purpose": "One simulator step per Documentation\\LabVIEW-Design.md 17.4: Sim Motor then Sim Link. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sim Controls", "type": "@SimControls", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sim Controls.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Previous Sim", "type": "@SimState", "conIdx": 3, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim State.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Packet", "type": "@Packet", "conIdx": 14, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "Sim", "type": "@SimState", "conIdx": 15, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Sim State.ctl"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Sim Motor.vi", "MDT Sim Link.vi"]
+    },
+    {
+      "path": "SubVIs\\Dashboard\\MDT Alarm History.vi",
+      "builder": "m4-history",
+      "purpose": "Alarm event history per Documentation\\LabVIEW-Design.md 18: Raised, Escalated, Cleared, Acknowledged and Removed events from the change between two alarm lists, newest first, limited length. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Previous Alarms", "type": "@Alarms", "conIdx": 0, "connection": "recommended"},
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 1, "connection": "required"},
+        {"name": "Time", "type": "timestamp", "conIdx": 2, "connection": "required"},
+        {"name": "History Limit", "type": "int32", "conIdx": 3, "connection": "recommended"},
+        {"name": "Previous History", "type": "@AlarmEvents", "conIdx": 4, "connection": "recommended"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "History", "type": "@AlarmEvents", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "SubVIs\\Dashboard\\MDT Dashboard Cycle.vi",
+      "builder": "m4-cycle",
+      "panePattern": 4835,
+      "purpose": "One dashboard loop tick per Documentation\\LabVIEW-Design.md 19: Simulate Sample, Monitor Cycle, Alarm History and the trend point. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Sim Controls", "type": "@SimControls", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Sim Controls.ctl"},
+        {"name": "Config", "type": "@Config", "conIdx": 1, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Config.ctl"},
+        {"name": "PC Time ms", "type": "uint32", "conIdx": 2, "connection": "required"},
+        {"name": "Time", "type": "timestamp", "conIdx": 3, "connection": "required"},
+        {"name": "Acknowledge", "type": "bool", "conIdx": 4, "connection": "recommended"},
+        {"name": "Previous Dashboard", "type": "@DashboardState", "conIdx": 5, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Dashboard State.ctl"},
+        {"name": "error in", "type": "@Err", "conIdx": 7, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "Dashboard", "type": "@DashboardState", "conIdx": 20, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Dashboard State.ctl"},
+        {"name": "Packet", "type": "@Packet", "conIdx": 21, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Packet.ctl"},
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 22, "connection": "recommended"},
+        {"name": "Overall Level", "type": "@Level", "conIdx": 23, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Trend", "type": "@Trend", "conIdx": 24, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 27, "connection": "recommended"}
+      ],
+      "calls": ["MDT Simulate Sample.vi", "MDT Monitor Cycle.vi", "MDT Alarm History.vi"]
+    },
+    {
+      "path": "SubVIs\\Dashboard\\MDT Snapshot JSON.vi",
+      "builder": "m4-json",
+      "purpose": "The web-application data interface per Documentation\\LabVIEW-Design.md 20: one mdt.snapshot.v1 JSON object from the monitor state, alarms, overall level and time. error in passes to error out unchanged.",
+      "inputs": [
+        {"name": "Monitor", "type": "@Monitor", "conIdx": 0, "connection": "required", "ctl": "SubVIs\\Typedefs\\MDT Monitor.ctl"},
+        {"name": "Alarms", "type": "@Alarms", "conIdx": 1, "connection": "recommended"},
+        {"name": "Overall Level", "type": "@Level", "conIdx": 2, "connection": "recommended", "ctl": "SubVIs\\Typedefs\\MDT Level.ctl"},
+        {"name": "Time", "type": "timestamp", "conIdx": 3, "connection": "required"},
+        {"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}
+      ],
+      "outputs": [
+        {"name": "JSON", "type": "string", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ]
+    },
+    {
+      "path": "Tests\\Simulation\\Test MDT Sim Motor.vi",
+      "builder": "m4-simmotor",
+      "purpose": "Framework-free test of MDT Sim Motor.vi (Documentation\\LabVIEW-Design.md 17.2, 23).",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Sim Motor.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Simulation\\Test MDT Sim Link.vi",
+      "builder": "m4-simlink",
+      "purpose": "Framework-free test of MDT Sim Link.vi and MDT Simulate Sample.vi (Documentation\\LabVIEW-Design.md 17.3, 17.4, 23).",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Sim Link.vi", "MDT Simulate Sample.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Dashboard\\Test MDT Alarm History.vi",
+      "builder": "m4-history",
+      "purpose": "Framework-free test of MDT Alarm History.vi (Documentation\\LabVIEW-Design.md 18, 23).",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Alarm History.vi"]
+    },
+    {
+      "path": "Tests\\Dashboard\\Test MDT Dashboard Scenarios.vi",
+      "builder": "m4-cycle",
+      "purpose": "Demonstration scenarios DS1-DS13 through MDT Dashboard Cycle.vi with a synthetic clock (Documentation\\LabVIEW-Design.md 23), one Results element per scenario.",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Dashboard Cycle.vi", "MDT Default Config.vi"]
+    },
+    {
+      "path": "Tests\\Dashboard\\Test MDT Snapshot JSON.vi",
+      "builder": "m4-json",
+      "purpose": "Framework-free test of MDT Snapshot JSON.vi (Documentation\\LabVIEW-Design.md 20, 23).",
+      "inputs": [{"name": "error in", "type": "@Err", "conIdx": 5, "connection": "required"}],
+      "outputs": [
+        {"name": "Results", "type": "@TestResults", "conIdx": 14, "connection": "recommended"},
+        {"name": "error out", "type": "@Err", "conIdx": 19, "connection": "recommended"}
+      ],
+      "calls": ["MDT Snapshot JSON.vi", "MDT Monitor Cycle.vi", "MDT Default Config.vi"]
     }
   ]
 }
