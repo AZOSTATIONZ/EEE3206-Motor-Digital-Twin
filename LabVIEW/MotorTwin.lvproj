@@ -36,6 +36,7 @@
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
 		<Item Name="Tests" Type="Folder">
+			<Item Name="Test MDT Sim Link.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Link.vi"/>
 			<Item Name="Test MDT Sim Motor.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Motor.vi"/>
 			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
@@ -90,6 +91,8 @@
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
 		</Item>
 		<Item Name="Simulation" Type="Folder">
+			<Item Name="MDT Sim Link.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Link.vi"/>
+			<Item Name="MDT Simulate Sample.vi" Type="VI" URL="../SubVIs/Simulation/MDT Simulate Sample.vi"/>
 			<Item Name="MDT Sim Motor.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Motor.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>
