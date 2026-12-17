@@ -106,6 +106,7 @@
 			<Item Name="MDT Voltage Channel.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Channel.ctl"/>
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
 		</Item>
+		<Item Name="Main Dashboard.vi" Type="VI" URL="../Main/Main Dashboard.vi"/>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
 	</Item>
