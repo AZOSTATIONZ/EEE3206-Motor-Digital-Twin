@@ -96,6 +96,8 @@
 			<Item Name="MDT Sim Motor.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Motor.vi"/>
 		</Item>
 		<Item Name="Dashboard" Type="Folder">
+			<Item Name="MDT Dashboard Cycle.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Dashboard Cycle.vi"/>
+			<Item Name="Test MDT Dashboard Scenarios.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Dashboard Scenarios.vi"/>
 			<Item Name="MDT Classify Alarm Event.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Classify Alarm Event.vi"/>
 			<Item Name="MDT Alarm History.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Alarm History.vi"/>
 		</Item>
