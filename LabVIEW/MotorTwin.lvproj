@@ -13,6 +13,16 @@
 		<Property Name="server.vi.callsEnabled" Type="Bool">true</Property>
 		<Property Name="server.vi.propertiesEnabled" Type="Bool">true</Property>
 		<Property Name="specify.custom.address" Type="Bool">false</Property>
+		<Item Name="Dashboard" Type="Folder">
+			<Item Name="MDT Snapshot JSON.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Snapshot JSON.vi"/>
+			<Item Name="MDT Alarm History.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Alarm History.vi"/>
+			<Item Name="MDT Classify Alarm Event.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Classify Alarm Event.vi"/>
+			<Item Name="MDT Dashboard Cycle.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Dashboard Cycle.vi"/>
+			<Item Name="Test MDT Dashboard Scenarios.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Dashboard Scenarios.vi"/>
+		</Item>
+		<Item Name="Dashboard Tests" Type="Folder">
+			<Item Name="Test MDT Alarm History.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Alarm History.vi"/>
+		</Item>
 		<Item Name="Link" Type="Folder">
 			<Item Name="MDT Check Link.vi" Type="VI" URL="../SubVIs/Link/MDT Check Link.vi"/>
 			<Item Name="MDT Link Timing.vi" Type="VI" URL="../SubVIs/Link/MDT Link Timing.vi"/>
@@ -35,9 +45,13 @@
 			<Item Name="MDT Update Alarms.vi" Type="VI" URL="../SubVIs/Processing/MDT Update Alarms.vi"/>
 			<Item Name="MDT Voltage Statistics.vi" Type="VI" URL="../SubVIs/Processing/MDT Voltage Statistics.vi"/>
 		</Item>
+		<Item Name="Simulation" Type="Folder">
+			<Item Name="MDT Sim Link.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Link.vi"/>
+			<Item Name="MDT Sim Motor.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Motor.vi"/>
+			<Item Name="MDT Simulate Sample.vi" Type="VI" URL="../SubVIs/Simulation/MDT Simulate Sample.vi"/>
+		</Item>
 		<Item Name="Tests" Type="Folder">
-			<Item Name="Test MDT Sim Link.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Link.vi"/>
-			<Item Name="Test MDT Sim Motor.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Motor.vi"/>
+			<Item Name="Test MDT Snapshot JSON.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Snapshot JSON.vi"/>
 			<Item Name="MDT Test Result.ctl" Type="VI" URL="../Tests/Support/MDT Test Result.ctl"/>
 			<Item Name="MDT Test Summary.vi" Type="VI" URL="../Tests/Support/MDT Test Summary.vi"/>
 			<Item Name="Run All MDT Tests.vi" Type="VI" URL="../Tests/Run All MDT Tests.vi"/>
@@ -57,16 +71,18 @@
 			<Item Name="Test MDT Process Temperature.vi" Type="VI" URL="../Tests/Temperature/Test MDT Process Temperature.vi"/>
 			<Item Name="Test MDT Process Voltage Channel.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage Channel.vi"/>
 			<Item Name="Test MDT Process Voltage.vi" Type="VI" URL="../Tests/Voltage/Test MDT Process Voltage.vi"/>
+			<Item Name="Test MDT Sim Link.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Link.vi"/>
+			<Item Name="Test MDT Sim Motor.vi" Type="VI" URL="../Tests/Simulation/Test MDT Sim Motor.vi"/>
 			<Item Name="Test MDT Track Starter Sequence.vi" Type="VI" URL="../Tests/Starter/Test MDT Track Starter Sequence.vi"/>
 			<Item Name="Test MDT Update Alarms.vi" Type="VI" URL="../Tests/Alarms/Test MDT Update Alarms.vi"/>
 		</Item>
 		<Item Name="Typedefs" Type="Folder">
-			<Item Name="MDT Dashboard State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Dashboard State.ctl"/>
 			<Item Name="MDT Alarm Condition.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Condition.ctl"/>
 			<Item Name="MDT Alarm Event Kind.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Event Kind.ctl"/>
 			<Item Name="MDT Alarm Event.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm Event.ctl"/>
 			<Item Name="MDT Alarm.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Alarm.ctl"/>
 			<Item Name="MDT Config.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Config.ctl"/>
+			<Item Name="MDT Dashboard State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Dashboard State.ctl"/>
 			<Item Name="MDT Level.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Level.ctl"/>
 			<Item Name="MDT Link Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Link Result.ctl"/>
 			<Item Name="MDT Link State.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Link State.ctl"/>
@@ -89,20 +105,6 @@
 			<Item Name="MDT Voltage Arrangement.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Arrangement.ctl"/>
 			<Item Name="MDT Voltage Channel.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Channel.ctl"/>
 			<Item Name="MDT Voltage Result.ctl" Type="VI" URL="../SubVIs/Typedefs/MDT Voltage Result.ctl"/>
-		</Item>
-		<Item Name="Simulation" Type="Folder">
-			<Item Name="MDT Sim Link.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Link.vi"/>
-			<Item Name="MDT Simulate Sample.vi" Type="VI" URL="../SubVIs/Simulation/MDT Simulate Sample.vi"/>
-			<Item Name="MDT Sim Motor.vi" Type="VI" URL="../SubVIs/Simulation/MDT Sim Motor.vi"/>
-		</Item>
-		<Item Name="Dashboard" Type="Folder">
-			<Item Name="MDT Dashboard Cycle.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Dashboard Cycle.vi"/>
-			<Item Name="Test MDT Dashboard Scenarios.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Dashboard Scenarios.vi"/>
-			<Item Name="MDT Classify Alarm Event.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Classify Alarm Event.vi"/>
-			<Item Name="MDT Alarm History.vi" Type="VI" URL="../SubVIs/Dashboard/MDT Alarm History.vi"/>
-		</Item>
-		<Item Name="Dashboard Tests" Type="Folder">
-			<Item Name="Test MDT Alarm History.vi" Type="VI" URL="../Tests/Dashboard/Test MDT Alarm History.vi"/>
 		</Item>
 		<Item Name="Dependencies" Type="Dependencies"/>
 		<Item Name="Build Specifications" Type="Build"/>
