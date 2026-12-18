@@ -1,0 +1,109 @@
+{
+  "schema": "mdt.snapshot.v1",
+  "time": "2026-12-17T21:45:15.360Z",
+  "overall_level": "Normal",
+  "motor": {
+    "data_fresh": true,
+    "status_text": "RUNNING - STAR",
+    "starter_state": "Star",
+    "run_status": "Running",
+    "starter_level": "Normal",
+    "starter_message": "",
+    "last_star_duration_s": 0.0
+  },
+  "overload": {
+    "tripped": false,
+    "state_text": "HEALTHY",
+    "level": "Normal",
+    "trip_starter_state": "Unknown",
+    "trip_temperature_c": 0.0
+  },
+  "voltage": {
+    "arrangement": "Line to Line",
+    "channels": [
+      {
+        "name": "Va",
+        "basis": "phase-to-neutral",
+        "volts": null,
+        "measured": false,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      },
+      {
+        "name": "Vb",
+        "basis": "phase-to-neutral",
+        "volts": null,
+        "measured": false,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      },
+      {
+        "name": "Vc",
+        "basis": "phase-to-neutral",
+        "volts": null,
+        "measured": false,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      },
+      {
+        "name": "Vab",
+        "basis": "line-to-line",
+        "volts": 395.7,
+        "measured": true,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      },
+      {
+        "name": "Vbc",
+        "basis": "line-to-line",
+        "volts": 396.3,
+        "measured": true,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      },
+      {
+        "name": "Vca",
+        "basis": "line-to-line",
+        "volts": 399.5,
+        "measured": true,
+        "sensor_fault": false,
+        "phase_loss": false,
+        "level": "Normal"
+      }
+    ],
+    "phase_average_v": 229.3,
+    "phase_average_estimated": true,
+    "line_average_v": 397.2,
+    "line_average_estimated": false,
+    "unbalance_pct": 0.6,
+    "unbalance_basis": "NEMA line-voltage unbalance",
+    "unbalance_level": "Normal",
+    "level": "Normal"
+  },
+  "temperature": {
+    "c": 25.0,
+    "sensor_fault": false,
+    "level": "Normal",
+    "message": ""
+  },
+  "link": {
+    "state": "OK",
+    "state_text": "OK",
+    "level": "Normal",
+    "message": "",
+    "data_age_ms": 1300,
+    "gateway_age_ms": 1300,
+    "frames_accepted": 3,
+    "heartbeats": 0,
+    "duplicates": 0,
+    "invalid_packets": 0,
+    "missed_frames": 0,
+    "restarts": 0
+  },
+  "alarms": []
+}
