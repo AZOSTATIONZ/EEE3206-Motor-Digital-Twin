@@ -2,5 +2,29 @@
 *.aliases
 *.lvlps
 .*.UserState/
-# Build output
+
+# LabVIEW build output and temporary files
 builds/
+LabVIEW/Backups/
+
+# Environment and credentials
+.env
+.env.*
+*.key
+*.pem
+credentials.*
+
+# Node.js (for future web application)
+node_modules/
+.next/
+dist/
+*.tsbuildinfo
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
