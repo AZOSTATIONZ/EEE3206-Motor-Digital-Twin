@@ -15,8 +15,7 @@
  */
 import { EventEmitter } from "node:events";
 import {
-  channelDisplayVolts,
-  displayTemperature,
+  toHistoryPoint,
   validateSnapshot,
   type AlarmEvent,
   type DataSource,
@@ -24,7 +23,6 @@ import {
   type FeedStatus,
   type HistoryPoint,
   type LabviewInput,
-  type MotorSnapshot,
   type TelemetryEnvelope,
   type Transport,
   type ValidationIssue,
@@ -211,27 +209,4 @@ export class TelemetryStore extends EventEmitter {
     }
     return pts;
   }
-}
-
-/** Copy (never compute) the trend fields of a snapshot, applying the display gating rules. */
-export function toHistoryPoint(env: TelemetryEnvelope): HistoryPoint {
-  const s: MotorSnapshot = env.snapshot;
-  const fresh = s.motor.data_fresh;
-  const v = s.voltage.channels.map((ch) => (fresh ? channelDisplayVolts(ch) : null));
-  return {
-    seq: env.meta.seq,
-    received_at: env.meta.received_at,
-    time: s.time,
-    source: env.meta.source,
-    overall_level: s.overall_level,
-    data_fresh: fresh,
-    link_state: s.link.state,
-    run_status: s.motor.run_status,
-    starter_state: s.motor.starter_state,
-    volts: [v[0] ?? null, v[1] ?? null, v[2] ?? null, v[3] ?? null, v[4] ?? null, v[5] ?? null],
-    temperature_c: fresh ? displayTemperature(s) : null,
-    line_average_v: fresh ? s.voltage.line_average_v : null,
-    phase_average_v: fresh ? s.voltage.phase_average_v : null,
-    unbalance_pct: fresh ? s.voltage.unbalance_pct : null,
-  };
 }
