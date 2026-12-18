@@ -19,8 +19,9 @@ export function Panel({
   className?: string;
   id?: string;
 }) {
-  const st = level ? LEVEL_STYLE[level] : null;
-  const crit = level === "Critical";
+  // Data that is not current must not look like a live abnormal state: level styling is neutralised.
+  const st = level && !stale ? LEVEL_STYLE[level] : null;
+  const crit = level === "Critical" && !stale;
   return (
     <section
       id={id}
@@ -31,7 +32,11 @@ export function Panel({
         <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-plant-muted">{title}</h2>
         <div className="flex items-center gap-2">
           {stale && <StaleTag />}
-          {level && level !== "Normal" && <LevelBadge level={level} />}
+          {level && level !== "Normal" && (
+            <span className={stale ? "opacity-50 grayscale" : ""} title={stale ? "Last known level" : undefined}>
+              <LevelBadge level={level} />
+            </span>
+          )}
           {right}
         </div>
       </header>

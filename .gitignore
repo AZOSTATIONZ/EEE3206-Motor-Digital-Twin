@@ -28,3 +28,7 @@ Desktop.ini
 # IDE
 .vscode/
 .idea/
+
+# Web application
+!.env.example
+WebApp/e2e/artifacts/

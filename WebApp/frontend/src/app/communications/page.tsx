@@ -8,7 +8,7 @@ export default function CommunicationsPage() {
     <div className="space-y-4">
       <PageTitle title="Communication diagnostics" subtitle="Health of every link from the motor node to this browser." />
       <SignalChain />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <LinkPanel />
         <FeedHealthPanel />
         <WebLinkPanel />

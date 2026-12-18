@@ -352,24 +352,26 @@ export function AlarmTable({ limit }: { limit?: number }) {
               <li
                 key={a.code}
                 data-active={a.active}
-                className={`flex flex-col gap-1 py-2 sm:flex-row sm:items-center sm:gap-3 ${a.active ? "" : "opacity-70"} ${a.active && !a.acknowledged && a.level === "Critical" ? "animate-critical" : ""}`}
+                className={`py-2 ${a.active ? "" : "opacity-70"} ${a.active && !a.acknowledged && a.level === "Critical" && !stale ? "animate-critical rounded" : ""}`}
               >
-                <div className="flex items-center gap-2 sm:w-44">
-                  <LevelBadge level={a.level} />
-                  <span className="font-mono text-xs text-plant-text">{a.code}</span>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <LevelBadge level={a.level} />
+                    <span className="truncate font-mono text-xs text-plant-text">{a.code}</span>
+                  </div>
+                  <div className="flex shrink-0 gap-1.5 text-[10px] font-semibold uppercase">
+                    <span className={`rounded px-1.5 py-0.5 ${a.active ? "bg-plant-raised text-plant-text" : "border border-dashed border-plant-line text-plant-muted"}`}>
+                      {a.active ? "active" : "cleared"}
+                    </span>
+                    {a.latched && <span className="rounded bg-plant-raised px-1.5 py-0.5 text-plant-muted">latched</span>}
+                    <span className={`rounded px-1.5 py-0.5 ${a.acknowledged ? "bg-plant-raised text-plant-muted" : "bg-lvl-warning/15 text-lvl-warning"}`}>
+                      {a.acknowledged ? "ack." : "unack."}
+                    </span>
+                  </div>
                 </div>
-                <div className={`flex-1 text-sm ${a.active ? st.text : "text-plant-muted"}`}>
+                <div className={`mt-1 text-sm ${a.active ? st.text : "text-plant-muted"}`}>
                   {a.message || DOCUMENTED_ALARM_CODES[a.code]?.description || a.code}
                   <span className="ml-2 text-xs text-plant-muted">{a.source}</span>
-                </div>
-                <div className="flex gap-1.5 text-[10px] font-semibold uppercase">
-                  <span className={`rounded px-1.5 py-0.5 ${a.active ? "bg-plant-raised text-plant-text" : "border border-dashed border-plant-line text-plant-muted"}`}>
-                    {a.active ? "active" : "cleared"}
-                  </span>
-                  {a.latched && <span className="rounded bg-plant-raised px-1.5 py-0.5 text-plant-muted">latched</span>}
-                  <span className={`rounded px-1.5 py-0.5 ${a.acknowledged ? "bg-plant-raised text-plant-muted" : "bg-lvl-warning/15 text-lvl-warning"}`}>
-                    {a.acknowledged ? "ack." : "unack."}
-                  </span>
                 </div>
               </li>
             );
@@ -396,7 +398,7 @@ export function EventLog() {
   const sources = useMemo(() => ["All", ...Array.from(new Set(events.map((e) => e.source))).sort()], [events]);
   const shown = events.filter((e) => levelRank(e.level) >= levelRank(minLevel) && (source === "All" || e.source === source));
   return (
-    <Panel title="Alarm event log" right={<span className="text-xs text-plant-muted">{events.length} events</span>}>
+    <Panel title="Alarm event log" right={<span className="text-xs text-plant-muted">{events.length} {events.length === 1 ? "event" : "events"}</span>}>
       <div className="mb-3 flex flex-wrap gap-2 text-xs">
         <label className="flex items-center gap-1 text-plant-muted">
           Min level

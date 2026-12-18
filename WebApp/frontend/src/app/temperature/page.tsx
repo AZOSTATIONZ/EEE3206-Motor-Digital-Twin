@@ -10,7 +10,7 @@ export default function TemperaturePage() {
   return (
     <div className="space-y-4">
       <PageTitle title="Temperature monitoring" subtitle="Motor temperature, its LabVIEW alarm level and trend." />
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4">
           <TemperaturePanel size={260} />
           <Panel title="Reference limits">

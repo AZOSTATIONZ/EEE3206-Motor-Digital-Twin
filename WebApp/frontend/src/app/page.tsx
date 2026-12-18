@@ -7,7 +7,7 @@ export default function OverviewPage() {
   return (
     <div className="space-y-4">
       <OverviewHero />
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         <MotorStatusPanel compact />
         <TemperaturePanel size={220} />
         <VoltageSummary />

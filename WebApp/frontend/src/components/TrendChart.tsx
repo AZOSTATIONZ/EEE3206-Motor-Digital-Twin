@@ -58,14 +58,15 @@ function niceTicks(min: number, max: number, count = 5): number[] {
 
 export function TrendChart({ title, points, series, unit, windowMs, nowMs, yDomain, refLines = [], height = 220, digits = 1, gapMs = 6000 }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const [width, setWidth] = useState(600);
+  const [width, setWidth] = useState(0); // 0 until measured, so the SVG never forces its container wider
   const [hover, setHover] = useState<number | null>(null);
   const [showTable, setShowTable] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const ro = new ResizeObserver((entries) => setWidth(Math.max(260, entries[0]!.contentRect.width)));
+    setWidth(Math.max(240, el.getBoundingClientRect().width));
+    const ro = new ResizeObserver((entries) => setWidth(Math.max(240, entries[0]!.contentRect.width)));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
@@ -209,14 +210,15 @@ export function TrendChart({ title, points, series, unit, windowMs, nowMs, yDoma
       ) : (
         <div
           ref={ref}
-          className="relative w-full touch-pan-y select-none"
+          className="relative w-full min-w-0 touch-pan-y select-none"
+          style={{ minHeight: height }}
           onMouseMove={(e) => onMove(e.clientX)}
           onMouseLeave={() => setHover(null)}
           onTouchStart={(e) => onMove(e.touches[0]!.clientX)}
           onTouchMove={(e) => onMove(e.touches[0]!.clientX)}
           onTouchEnd={() => setHover(null)}
         >
-          <svg width={width} height={height} role="img" aria-label={`${title} trend`} className="block">
+          {width > 0 && <svg width={width} height={height} role="img" aria-label={`${title} trend`} className="block">
             {yTicks.map((v) => (
               <g key={v}>
                 <line x1={M.left} x2={M.left + iw} y1={y(v)} y2={y(v)} stroke="#2a3441" strokeWidth={1} />
@@ -265,8 +267,8 @@ export function TrendChart({ title, points, series, unit, windowMs, nowMs, yDoma
                 No current values in this window
               </text>
             )}
-          </svg>
-          {hoverPoint && (
+          </svg>}
+          {hoverPoint && width > 0 && (
             <div
               className="pointer-events-none absolute top-2 z-10 min-w-[140px] rounded border border-plant-line bg-plant-raised/95 px-2 py-1.5 text-xs shadow-lg"
               style={{ left: Math.min(Math.max(x(Date.parse(hoverPoint.received_at)) + 10, 0), width - 160) }}
