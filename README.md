@@ -10,8 +10,9 @@ A LabVIEW-based digital twin for monitoring a three-phase induction motor with s
 | Main Dashboard application | Complete (simulation mode) |
 | JSON data interface (mdt.snapshot.v1) | Complete |
 | Physical hardware integration | Not started |
-| Node.js backend | Not started |
-| Next.js web application | Not started |
+| Node.js backend | Complete (mock + LabVIEW file/HTTP ingestion; branch `feature/web-application`) |
+| Next.js web application | Complete (6 monitoring sections, responsive) |
+| LabVIEW → web live integration | Not yet verified against a running Main Dashboard.vi |
 
 ## System architecture
 
@@ -30,7 +31,7 @@ LabVIEW/           LabVIEW project (MotorTwin.lvproj)
   Tests/           246 automated tests
   Design/          Build contract and specifications
 Documentation/     Engineering handover documents
-WebApp/            Web application (not yet started)
+WebApp/            Web application (Node.js backend + Next.js dashboard)
 Hardware/          Arduino/ESP32 code (not yet started)
 ```
 
@@ -45,12 +46,26 @@ Hardware/          Arduino/ESP32 code (not yet started)
 | [LABVIEW_HANDOVER.md](Documentation/LABVIEW_HANDOVER.md) | LabVIEW project walkthrough |
 | [HARDWARE_INTEGRATION_PLAN.md](Documentation/HARDWARE_INTEGRATION_PLAN.md) | Physical hardware plan |
 | [FINAL_ACCEPTANCE_REPORT.md](Documentation/FINAL_ACCEPTANCE_REPORT.md) | Acceptance test results |
+| [WEB_APPLICATION_HANDOVER.md](Documentation/WEB_APPLICATION_HANDOVER.md) | Web application status, decisions, findings, limitations |
 
 ## For web developers
 
 Start with [WEB_DEVELOPMENT_HANDOVER.md](Documentation/WEB_DEVELOPMENT_HANDOVER.md), then read [DATA_INTERFACE.md](Documentation/DATA_INTERFACE.md) for the JSON schema your application will consume.
 
+## Web application quick start
+
+```bash
+cd WebApp
+npm install
+npm run dev:mock        # terminal 1: backend with labelled mock data
+npm run dev:frontend    # terminal 2: dashboard on http://localhost:3000
+```
+
+To use LabVIEW instead of mock data, enable **Snapshot Enable** in Main Dashboard.vi and start the backend with
+`SNAPSHOT_FILE=<Snapshot Path> npm run dev:backend`. Full instructions: [WebApp/README.md](WebApp/README.md);
+design decisions, findings and limitations: [WEB_APPLICATION_HANDOVER.md](Documentation/WEB_APPLICATION_HANDOVER.md).
+
 ## Requirements
 
 - **LabVIEW:** 2026 Q3 (26.3) 64-bit
-- **Web app (planned):** Node.js, Express, TypeScript, Next.js, React
+- **Web app:** Node.js 20+ (Express, TypeScript, Zod, ws), Next.js 15, React 19, Tailwind CSS
