@@ -1,0 +1,29 @@
+{
+  "name": "mdt-webapp",
+  "private": true,
+  "version": "1.0.0",
+  "description": "EEE3206 Motor Digital Twin - web application (backend + frontend) consuming LabVIEW mdt.snapshot.v1",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "postinstall": "npm run build -w @mdt/shared",
+    "build:shared": "npm run build -w @mdt/shared",
+    "build": "npm run build -w @mdt/shared && npm run build -w @mdt/backend && npm run build -w @mdt/frontend",
+    "dev:backend": "npm run dev -w @mdt/backend",
+    "dev:mock": "npm run dev:mock -w @mdt/backend",
+    "dev:frontend": "npm run dev -w @mdt/frontend",
+    "start:backend": "npm run start -w @mdt/backend",
+    "start:frontend": "npm run start -w @mdt/frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "node e2e/run-e2e.mjs --screenshots e2e/artifacts",
+    "pretest": "npm run build -w @mdt/shared",
+    "screenshots": "node e2e/run-e2e.mjs --screenshots docs/screenshots"
+  }
+}

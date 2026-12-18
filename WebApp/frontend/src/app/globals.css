@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-plant-bg text-plant-text antialiased;
+  font-feature-settings: "tnum";
+}
+
+/* Values that are not current: greyed and hatched so they can never be mistaken for live data. */
+.stale-data {
+  position: relative;
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.stale-data::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(135deg, rgba(139, 152, 169, 0.12) 0 6px, transparent 6px 14px);
+}
+
+.stripes {
+  background-image: repeating-linear-gradient(135deg, rgba(248, 81, 73, 0.12) 0 10px, transparent 10px 20px);
+}
+
+/* Critical = flashing red (ISA-101). Reduced-motion users get a steady thick outline instead. */
+@keyframes critical-flash {
+  0%, 100% { box-shadow: 0 0 0 2px rgba(255, 45, 45, 0.95); }
+  50% { box-shadow: 0 0 0 2px rgba(255, 45, 45, 0.15); }
+}
+@keyframes critical-text {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.animate-critical { animation: critical-flash 1s steps(2, jump-none) infinite; }
+.animate-critical-text { animation: critical-text 1s steps(2, jump-none) infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-critical { animation: none; box-shadow: 0 0 0 3px rgba(255, 45, 45, 0.95); }
+  .animate-critical-text { animation: none; }
+}
